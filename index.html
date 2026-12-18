@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="בנסקי 2027" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>בנסקי 2027 — v2.2.1</title>
+  <title>בנסקי 2027 — v2.4.0</title>
   <!-- אייקון SVG מוטמע כדי למנוע שגיאות טעינת קובץ חיצוני -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2942'/%3E%3Cpath d='M8 46L26 18l11 16 7-9 12 21z' fill='%23e2eef8'/%3E%3Cpath d='M26 18l6 9-4 2-3-4-4 5z' fill='%23ffffff'/%3E%3Ccircle cx='46' cy='18' r='5' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -147,7 +147,7 @@
     }
 
     .meter-track {
-      width: 68px;
+      width: 64px;
       height: 8px;
       background: rgba(255, 255, 255, 0.18);
       border-radius: 999px;
@@ -158,7 +158,7 @@
       height: 100%;
       width: 100%;
       border-radius: 999px;
-      transition: width 0.08s linear, background-color 0.18s ease;
+      transition: width 0.12s ease, background-color 0.18s ease;
     }
 
     /* באנר אזהרה דינמי למפלצת השלג */
@@ -166,15 +166,16 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      top: 76px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
       z-index: 22;
       pointer-events: none;
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
+      line-height: 1.25;
       letter-spacing: 0.01em;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
       animation: bannerPulse 0.75s ease-in-out infinite alternate;
       white-space: nowrap;
       max-width: 92vw;
@@ -203,7 +204,7 @@
     #toast {
       position: absolute;
       left: 50%;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 86px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
       transform: translateX(-50%);
       z-index: 60;
       pointer-events: none;
@@ -211,14 +212,18 @@
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 0.84rem;
+      padding: 7px 15px;
+      font-size: 0.82rem;
       font-weight: 700;
       max-width: 90vw;
       text-align: center;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
       opacity: 0;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease, bottom 0.18s ease;
+    }
+
+    #toast.with-banner {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 118px);
     }
 
     #toast.show {
@@ -502,17 +507,18 @@
       <!-- מדי מצב משניים: יכולת דמות, בוסט צבי, בגדי גלישה -->
       <div class="hud-row">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <!-- מד שובע / מים (יובל ונבו) -->
+          <!-- מד חטיפים / מים (יובל ונבו: 3 מתוך 5 בין מפלצות) -->
           <div id="hudNeed" class="meter-wrap hidden">
-            <span id="hudNeedLabel">שובע</span>
-            <div class="meter-track"><div id="hudNeedFill" class="meter-fill bg-emerald-400"></div></div>
-            <span id="hudNeedState" class="text-[11px] font-black text-emerald-200">מוגן</span>
+            <span id="hudNeedLabel">🍟 חטיפים</span>
+            <div class="meter-track"><div id="hudNeedFill" class="meter-fill bg-amber-400"></div></div>
+            <span id="hudNeedState" class="text-[11px] font-black text-amber-200">0/3 (0/5)</span>
           </div>
 
-          <!-- בירה (קרנף) -->
-          <div id="hudBeer" class="hud-pill hidden text-xs">
+          <!-- בירה (קרנף: 3 מתוך 5 לפני כל מפלצת) -->
+          <div id="hudBeer" class="meter-wrap hidden">
             <span>🍺</span>
-            <span id="hudBeerCount">0/3</span>
+            <div class="meter-track"><div id="hudBeerFill" class="meter-fill bg-amber-400"></div></div>
+            <span id="hudBeerCount" class="text-[11px] font-black text-amber-200">0/3 (0/5)</span>
           </div>
 
           <!-- כוח מיוחד פעיל (סופרמאטיק / מנג׳יינה) -->
@@ -555,7 +561,7 @@
         <div class="flex items-center justify-between gap-2 mb-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="game-title">בנסקי 2027</h1>
-            <span class="version-chip">v2.2.1</span>
+            <span class="version-chip">v2.4.0</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200">
@@ -565,7 +571,7 @@
           </div>
         </div>
         <p class="text-xs sm:text-sm text-sky-100/85 mb-3">
-          בחר דמות, כוון פרצופים וגלוש במדרון! החל מ-50% קצב ועולה ל-100% תוך 5 דקות. <strong>תיזהר מבידר הטבעוני 😴</strong>
+          בחר דמות, כוון פרצופים וגלוש במדרון! החל מ-50% קצב ועולה ל-100% תוך 5 דקות. <strong>תיזהר מבידר הטבעוני 😴 ומההתרסקות של אמרי וסעדיה 💥</strong>
         </p>
 
         <!-- רשת בחירת 4 דמויות משחקיות -->
@@ -580,21 +586,21 @@
           <div class="char-card" data-char="rhino" role="button" tabindex="0">
             <canvas class="char-preview" data-preview="rhino"></canvas>
             <div class="font-black text-sm text-white">הקרנף</div>
-            <div class="text-[11px] text-sky-200/90">🏂 סנובורד · 3🍺 למנג׳יינה</div>
+            <div class="text-[11px] text-sky-200/90">🏂 סנובורד · 3🍺 מתוך 5 למנג׳יינה</div>
             <div class="text-[10px] text-emerald-200/90 mt-0.5">רולטה: 2:3 זכייה (×2)</div>
           </div>
 
           <div class="char-card" data-char="yuval" role="button" tabindex="0">
             <canvas class="char-preview" data-preview="yuval"></canvas>
             <div class="font-black text-sm text-white">יובל הרובוט</div>
-            <div class="text-[11px] text-sky-200/90">🎿 סקי · צ׳יטוס / דוריטוס</div>
+            <div class="text-[11px] text-sky-200/90">🎿 סקי · 3🍟 מתוך 5 בין מפלצות</div>
             <div class="text-[10px] text-cyan-200/90 mt-0.5">רולטה 1:2 · מפלצת ×2</div>
           </div>
 
           <div class="char-card" data-char="nevo" role="button" tabindex="0">
             <canvas class="char-preview" data-preview="nevo"></canvas>
             <div class="font-black text-sm text-white">נבו השרקרק</div>
-            <div class="text-[11px] text-sky-200/90">🎿 סקי · כוסות מים</div>
+            <div class="text-[11px] text-sky-200/90">🎿 סקי · 3💧 מתוך 5 בין מפלצות</div>
             <div class="text-[10px] text-teal-200/90 mt-0.5">רולטה 1:3 · מפלצת ×4</div>
           </div>
         </div>
@@ -604,15 +610,15 @@
           שחק בתור אשאי! 🏂
         </button>
 
-        <!-- מגירת הגדרת פרצופים וכוונון (6 משבצות כולל בידר ומפלצת) -->
+        <!-- מגירת הגדרת פרצופים וכוונון (8 משבצות כולל בידר, אמרי, סעדיה ומפלצת) -->
         <div class="rounded-2xl border border-white/15 bg-slate-950/35 overflow-hidden">
           <button id="toggleFacesBtn" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/5 transition cursor-pointer">
-            <span>📸 הגדרת פרצופים וכוונון (6)</span>
+            <span>📸 הגדרת פרצופים וכוונון (8)</span>
             <span id="toggleFacesArrow">▼</span>
           </button>
 
           <div id="facesDrawer" class="hidden border-t border-white/10 p-3">
-            <!-- לשוניות לכל 6 הפרצופים -->
+            <!-- לשוניות לכל 8 הפרצופים -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2" id="faceTabs">
               <button type="button" class="tab-btn active" data-tab="rider">אשאי</button>
               <button type="button" class="tab-btn" data-tab="rhino">הקרנף</button>
@@ -620,6 +626,8 @@
               <button type="button" class="tab-btn" data-tab="nevo">נבו</button>
               <button type="button" class="tab-btn" data-tab="monster">מפלצת</button>
               <button type="button" class="tab-btn" data-tab="bider">בידר 😴</button>
+              <button type="button" class="tab-btn" data-tab="amri">אמרי</button>
+              <button type="button" class="tab-btn" data-tab="saadia">סעדיה 💨</button>
             </div>
 
             <!-- אזור תצוגה וכוונון -->
@@ -666,7 +674,7 @@
           </div>
         </div>
 
-        <!-- קובצי העלאה נפרדים לכל 6 הפרצופים לעמידות מלאה בנייד -->
+        <!-- קובצי העלאה נפרדים לכל 8 הפרצופים לעמידות מלאה בנייד -->
         <div class="hidden" aria-hidden="true">
           <input id="fileInput_rider" type="file" accept="image/*" />
           <input id="fileInput_rhino" type="file" accept="image/*" />
@@ -674,11 +682,13 @@
           <input id="fileInput_nevo" type="file" accept="image/*" />
           <input id="fileInput_monster" type="file" accept="image/*" />
           <input id="fileInput_bider" type="file" accept="image/*" />
+          <input id="fileInput_amri" type="file" accept="image/*" />
+          <input id="fileInput_saadia" type="file" accept="image/*" />
         </div>
 
         <!-- טיפים קצרים -->
         <div class="mt-3 text-[11px] text-sky-100/75 text-center leading-relaxed">
-          חצים / גרירה לשליטה · רווח / חץ למעלה לקפיצה · 🦌 צבי על האש: <strong>×1.5 מהירות +1❤️</strong> · 😴 בידר הטבעוני איטי ומתמרן בין המכשולים — אל תתנגשו בו!
+          חצים / גרירה לשליטה · רווח / חץ למעלה לקפיצה · 🦌 צבי על האש: <strong>×1.5 מהירות +1❤️</strong> · בין כל מפלצת למפלצת מופיעים <strong>5 חפצים</strong> (בירות / חטיפים / מים) — אסוף <strong>3 מתוך 5</strong> כדי לבעוט בה!
         </div>
       </div>
     </div>
@@ -803,7 +813,7 @@
       /* ============================================================
          1. קבועים, תצורות דמויות ומשבצות פרצופים
          ============================================================ */
-      const APP_VERSION = 'v2.2.1';
+      const APP_VERSION = 'v2.4.0';
       const BEST_KEY = 'banski2027_best_score_v2';
       const REMOVED_SENTINEL = '__REMOVED__';
 
@@ -817,6 +827,12 @@
       const BIDER_FIRST_MAX = 20;
       const BIDER_RESPAWN_MIN = 10;
       const BIDER_RESPAWN_MAX = 15;
+
+      // זמנים לתקרית אמרי הזב"מ + סעדיה (כל 10–20 שניות של משחק פעיל)
+      const AMRI_SAADIA_FIRST_MIN = 10;
+      const AMRI_SAADIA_FIRST_MAX = 20;
+      const AMRI_SAADIA_RESPAWN_MIN = 10;
+      const AMRI_SAADIA_RESPAWN_MAX = 20;
 
       const BIDER_QUOTES = [
         'עייף מהטופו...',
@@ -836,6 +852,9 @@
           rouletteLabel: '0% (שחור תמיד!)',
           yetiKickPoints: 500,
           needType: null,
+          cycleType: null,
+          cycleTarget: 0,
+          cycleMaxSpawn: 0,
           jacketColor: '#0284c7',
           jacketDark: '#0369a1',
           pantsColor: '#1e293b',
@@ -853,6 +872,10 @@
           rouletteLabel: '2:3 (66% סיכוי להכפיל ×2!)',
           yetiKickPoints: 500,
           needType: null,
+          cycleType: 'beer',
+          cycleTarget: 3,
+          cycleMaxSpawn: 5,
+          cycleItemPlural: 'בירות',
           jacketColor: '#475569',
           jacketDark: '#334155',
           pantsColor: '#1e293b',
@@ -870,8 +893,11 @@
           rouletteLabel: '1:2 (50% סיכוי להכפיל ×2!)',
           yetiKickPoints: 1000,
           needType: 'food',
-          needLabel: 'שובע',
-          needDrainPerSec: 4.5, // ~22 שנ׳ מלא → דורש צ׳יטוס/דוריטוס
+          needLabel: 'חטיפים',
+          cycleType: 'snack',
+          cycleTarget: 3,
+          cycleMaxSpawn: 5,
+          cycleItemPlural: 'חטיפים',
           jacketColor: '#64748b',
           jacketDark: '#475569',
           pantsColor: '#334155',
@@ -889,7 +915,10 @@
           yetiKickPoints: 2000,
           needType: 'water',
           needLabel: 'מים',
-          needDrainPerSec: 4.6,
+          cycleType: 'water',
+          cycleTarget: 3,
+          cycleMaxSpawn: 5,
+          cycleItemPlural: 'כוסות מים',
           jacketColor: '#0d9488',
           jacketDark: '#0f766e',
           pantsColor: '#134e4a',
@@ -905,8 +934,19 @@
         yuval:   { label: 'יובל הרובוט',  file: 'yuval.png',   storagePrefix: 'banski_face_yuval' },
         nevo:    { label: 'נבו השרקרק',   file: 'nevo.png',    storagePrefix: 'banski_face_nevo' },
         monster: { label: 'מפלצת השלג',  file: 'monster.png', storagePrefix: 'banski_face_monster' },
-        bider:   { label: 'בידר הטבעוני', file: 'bider.png',   storagePrefix: 'banski_face_bider' }
+        bider:   { label: 'בידר הטבעוני', file: 'bider.png',   storagePrefix: 'banski_face_bider' },
+        amri:    { label: 'אמרי הזב"מ',   file: 'amri.png',    storagePrefix: 'banski_face_amri' },
+        saadia:  { label: 'סעדיה',        file: 'saadia.png',  storagePrefix: 'banski_face_saadia' }
       };
+
+      function hasSupplyCycle(charId) {
+        const cfg = CHAR_CONFIGS[charId];
+        return Boolean(cfg && cfg.cycleType);
+      }
+
+      function isCyclePickup(type) {
+        return type === 'beer' || type === 'cheetos' || type === 'doritos' || type === 'water';
+      }
 
       /* ============================================================
          2. הפניות DOM
@@ -924,6 +964,7 @@
       const hudNeedFill = document.getElementById('hudNeedFill');
       const hudNeedState = document.getElementById('hudNeedState');
       const hudBeer = document.getElementById('hudBeer');
+      const hudBeerFill = document.getElementById('hudBeerFill');
       const hudBeerCount = document.getElementById('hudBeerCount');
       const hudPower = document.getElementById('hudPower');
       const hudPowerLabel = document.getElementById('hudPowerLabel');
@@ -1045,12 +1086,16 @@
           playTone(95, 42, 0.2, 'square', 0.08, 0.03);
         },
         biderHit: () => {
-          // צליל עייף קומי בעת התנגשות בבידר הטבעוני
           playTone(260, 95, 0.34, 'triangle', 0.18);
           playTone(140, 70, 0.28, 'sine', 0.12, 0.08);
         },
         biderDodge: () => {
           playTone(520, 760, 0.12, 'triangle', 0.1);
+        },
+        crash: () => {
+          playTone(180, 42, 0.34, 'sawtooth', 0.2);
+          playTone(110, 38, 0.38, 'square', 0.13, 0.04);
+          playTone(620, 210, 0.22, 'triangle', 0.1, 0.09);
         },
         pickup: () => {
           playTone(523, 784, 0.1, 'sine', 0.12);
@@ -1157,14 +1202,21 @@
       let combo = 0;
       let comboTimer = 0;
       let speedBoostTimer = 0; // צבי על האש ×1.5 ל-10 שנ׳
-      let hasPower = false;    // סופרמאטיק (אשאי) / מנג׳יינה (קרנף) — פעיל עד בעיטה במפלצת
+      let hasPower = false;    // סופרמאטיק (אשאי) / מנג׳יינה (קרנף) / 3 מתוך 5 (יובל ונבו)
       let beerCount = 0;       // קרנף: 3 בירות
-      let needLevel = 100;     // יובל (שובע) / נבו (מים)
-      let needWarnCooldown = 0;
+      let needLevel = 0;       // יובל (חטיפים) / נבו (מים) — מסונכרן עם cycleCollected/3
       let coldTimer = 0;       // טקסט/שקשוק קור ללא בגדי גלישה אחרי הפסד ברולטה
       let clothesRespawnTimer = 0;
       let coldBreathTimer = 0;
       let isNaked = false;
+
+      // מחזור איסוף מסונכרן בין מפלצות: 3 מתוך 5 (קרנף = בירות, יובל = חטיפים, נבו = מים)
+      let cycleSpawned = 0;
+      let cycleCollected = 0;
+      let cycleSpawnTimer = 2.0;
+      let cycleReadyYetiTimer = -1;
+      let cycleLastX = 400;
+      let cycleMissedAnnounced = false;
 
       // תזמון מפלצת השלג (Yeti)
       let yetiState = 'idle'; // 'idle' | 'chasing' | 'kicked' | 'eating'
@@ -1174,13 +1226,17 @@
       let yetiVy = 0;
       let yetiRot = 0;
       let yetiStepPhase = 0;
-      let yetiNextTimer = 22;
+      let yetiNextTimer = 20;
       let yetiWave = 0;
       let yetiMockedBider = false;
 
-      // תזמון בידר הטבעוני (חדש ב-v2.2.0)
+      // תזמון בידר הטבעוני
       let bider = null;
       let biderTimer = 14;
+
+      // תזמון תקרית אמרי הזב"מ + סעדיה
+      let amriSaadia = null;
+      let amriSaadiaTimer = 14;
 
       // מערכי עולם
       let obstacles = [];
@@ -1199,7 +1255,6 @@
       let nextRampDist = 0;
       let nextDeerDist = 0;
       let nextSpecialDist = 0;
-      let nextNeedDist = 0;
       let nextRouletteDist = 0;
       let lastRouletteEndDist = 0;
 
@@ -1221,7 +1276,6 @@
       let rouletteSpinDuration = 3.2;
       let rouletteLastSector = -1;
       let rouletteChosenSector = 0;
-      // מספרים אמיתיים מרולטה אירופית: אינדקס זוגי = אדום, אי-זוגי = שחור
       const ROULETTE_NUMBERS = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13];
       const ROULETTE_SECTORS = ROULETTE_NUMBERS.length;
 
@@ -1230,6 +1284,7 @@
       function showToast(msg) {
         if (!toastEl) return;
         toastEl.textContent = msg;
+        positionYetiBanner();
         toastEl.classList.add('show');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
@@ -1266,7 +1321,6 @@
         try { localStorage.removeItem(key); } catch (e) {}
       }
 
-      // אובייקט מרכזי הממפה כל דמות לאובייקט FaceSlot (מאותחל בתוך boot לפני .load())
       const faceSlots = {};
 
       class FaceSlot {
@@ -1278,7 +1332,7 @@
           this.adjKey = this.meta.storagePrefix + '_adj';
           this.img = null;
           this.loaded = false;
-          this.source = 'default'; // 'default' | 'local' | 'file'
+          this.source = 'default';
           this.scale = 1.0;
           this.offsetX = 0;
           this.offsetY = 0;
@@ -1344,7 +1398,6 @@
         }
 
         tryAutoDetectSibling(token) {
-          // בדיקה שקטה לקובץ ./<name>.png באותה תיקייה (ללא שגיאה אם חסר)
           const testImg = new Image();
           testImg.onload = () => {
             if (this._loadToken !== token) return;
@@ -1409,7 +1462,6 @@
                 dataUrl = rawUrl;
               }
 
-              // שמירה עם גיבוי JPEG במידה ו-localStorage מתקרב למגבלה (נפוץ ב-iOS Safari עם 6 תמונות)
               let savedOk = lsSet(this.imgKey, dataUrl);
               if (!savedOk) {
                 try {
@@ -1478,7 +1530,6 @@
           pCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
           pCtx.clearRect(0, 0, cssSize, cssSize);
           pCtx.save();
-          // יישור עדין כלפי מטה כדי שאנטנות, כרבולות וקרניים לא ייחתכו למעלה
           pCtx.translate(cssSize / 2, cssSize * 0.56);
           this.drawFn(pCtx, cssSize * headRadiusRatio, false, false, this);
           pCtx.restore();
@@ -1491,7 +1542,7 @@
       }
 
       /* ============================================================
-         6. פונקציות ציור ראשים ופרצופים (תומכות ב-6 משבצות עצמאיות)
+         6. פונקציות ציור ראשים ופרצופים (תומכות ב-8 משבצות עצמאיות)
          ============================================================ */
       function drawFacePhotoClipped(c, slot, rx, ry) {
         if (!slot || !slot.loaded || !slot.img) return false;
@@ -1533,7 +1584,6 @@
       }
 
       function drawBeanieAndGoggles(c, rx, ry, hatColor, bandColor, lensA, lensB) {
-        // כובע סקי מוגבה כך שפרצוף מתמונה תמיד ברור
         c.fillStyle = hatColor;
         c.beginPath();
         c.ellipse(0, -ry * 0.72, rx * 1.02, ry * 0.56, 0, Math.PI, Math.PI * 2);
@@ -1552,7 +1602,6 @@
         c.arc(0, -ry * 1.28, rx * 0.24, 0, Math.PI * 2);
         c.fill();
 
-        // משקפת סקי מוגבהת על הכובע
         c.fillStyle = '#0f172a';
         c.beginPath();
         c.roundRect(-rx * 0.85, -ry * 0.94, rx * 1.7, ry * 0.4, 8);
@@ -1576,14 +1625,12 @@
         const ry = r * 1.12;
         c.save();
 
-        // אוזניים
         c.fillStyle = cold ? '#e9b8b8' : '#e5a982';
         c.beginPath();
         c.ellipse(-rx * 0.95, ry * 0.04, rx * 0.17, ry * 0.22, 0, 0, Math.PI * 2);
         c.ellipse(rx * 0.95, ry * 0.04, rx * 0.17, ry * 0.22, 0, 0, Math.PI * 2);
         c.fill();
 
-        // פנים / תמונה
         c.save();
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
@@ -1591,7 +1638,6 @@
         if (!drawFacePhotoClipped(c, slot, rx, ry)) {
           c.fillStyle = cold ? '#f2c6c6' : '#f1b993';
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
-          // זקן וחיוך
           c.fillStyle = '#6b4226';
           c.beginPath();
           c.ellipse(0, ry * 0.36, rx * 0.86, ry * 0.62, 0, 0, Math.PI);
@@ -1600,13 +1646,11 @@
           c.beginPath();
           c.ellipse(0, ry * 0.3, rx * 0.4, ry * 0.14, 0, 0, Math.PI);
           c.fill();
-          // עיניים
           c.fillStyle = '#1e293b';
           c.beginPath();
           c.arc(-rx * 0.32, -ry * 0.12, Math.max(1.8, rx * 0.09), 0, Math.PI * 2);
           c.arc(rx * 0.32, -ry * 0.12, Math.max(1.8, rx * 0.09), 0, Math.PI * 2);
           c.fill();
-          // משקפי ראייה עדינים
           c.strokeStyle = '#334155';
           c.lineWidth = Math.max(1.4, rx * 0.07);
           c.beginPath();
@@ -1631,22 +1675,20 @@
 
       // 2. הקרנף
       function drawRhinoHead(c, r, dizzy = false, cold = false, slot = faceSlots.rhino) {
-        const rx = r * 1.04;
-        const ry = r * 1.06;
+        const rx = r;
+        const ry = r * 1.08;
         c.save();
 
-        // אוזני קרנף בצדדים
-        c.fillStyle = '#64748b';
+        c.fillStyle = cold ? '#94a3b8' : '#64748b';
         c.strokeStyle = '#334155';
-        c.lineWidth = 1.6;
+        c.lineWidth = Math.max(1.4, rx * 0.07);
         [-1, 1].forEach((side) => {
           c.beginPath();
-          c.ellipse(side * rx * 0.85, -ry * 0.58, rx * 0.22, ry * 0.28, side * 0.4, 0, Math.PI * 2);
+          c.ellipse(side * rx * 0.78, -ry * 0.62, rx * 0.22, ry * 0.3, side * 0.45, 0, Math.PI * 2);
           c.fill();
           c.stroke();
         });
 
-        // פנים / תמונה
         c.save();
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
@@ -1654,48 +1696,64 @@
         if (!drawFacePhotoClipped(c, slot, rx, ry)) {
           c.fillStyle = cold ? '#cbd5e1' : '#94a3b8';
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
-          // אף קרנף חמוד
-          c.fillStyle = '#cbd5e1';
+
+          c.fillStyle = cold ? '#e2e8f0' : '#cbd5e1';
           c.beginPath();
-          c.ellipse(0, ry * 0.24, rx * 0.52, ry * 0.34, 0, 0, Math.PI * 2);
+          c.ellipse(0, ry * 0.34, rx * 0.66, ry * 0.44, 0, 0, Math.PI * 2);
           c.fill();
-          // עיניים נחושות
+
+          c.fillStyle = '#334155';
+          c.beginPath();
+          c.ellipse(-rx * 0.22, ry * 0.26, rx * 0.08, ry * 0.09, -0.2, 0, Math.PI * 2);
+          c.ellipse(rx * 0.22, ry * 0.26, rx * 0.08, ry * 0.09, 0.2, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#1e293b';
+          c.lineWidth = Math.max(1.5, rx * 0.07);
+          c.beginPath();
+          c.arc(0, ry * 0.4, rx * 0.28, 0.15, Math.PI - 0.15);
+          c.stroke();
+
           c.fillStyle = '#0f172a';
           c.beginPath();
-          c.arc(-rx * 0.34, -ry * 0.14, Math.max(2, rx * 0.1), 0, Math.PI * 2);
-          c.arc(rx * 0.34, -ry * 0.14, Math.max(2, rx * 0.1), 0, Math.PI * 2);
+          c.arc(-rx * 0.34, -ry * 0.1, Math.max(1.8, rx * 0.095), 0, Math.PI * 2);
+          c.arc(rx * 0.34, -ry * 0.1, Math.max(1.8, rx * 0.095), 0, Math.PI * 2);
           c.fill();
-          // גבות עבות
-          c.strokeStyle = '#334155';
-          c.lineWidth = Math.max(2, rx * 0.11);
+          c.strokeStyle = '#1e293b';
+          c.lineWidth = Math.max(1.8, rx * 0.09);
           c.lineCap = 'round';
           c.beginPath();
-          c.moveTo(-rx * 0.54, -ry * 0.32); c.lineTo(-rx * 0.16, -ry * 0.24);
-          c.moveTo(rx * 0.54, -ry * 0.32);  c.lineTo(rx * 0.16, -ry * 0.24);
-          c.stroke();
-          // חיוך רחב
-          c.strokeStyle = '#1e293b';
-          c.lineWidth = Math.max(1.8, rx * 0.08);
-          c.beginPath();
-          c.arc(0, ry * 0.28, rx * 0.28, 0.2, Math.PI - 0.2);
+          c.moveTo(-rx * 0.56, -ry * 0.3); c.lineTo(-rx * 0.18, -ry * 0.2);
+          c.moveTo(rx * 0.56, -ry * 0.3);  c.lineTo(rx * 0.18, -ry * 0.2);
           c.stroke();
         }
         c.restore();
 
-        c.strokeStyle = '#facc15';
-        c.lineWidth = Math.max(2, rx * 0.09);
+        c.strokeStyle = cold ? '#bae6fd' : '#facc15';
+        c.lineWidth = Math.max(1.9, rx * 0.09);
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.stroke();
 
-        // קרן קרנף בולטת למעלה (שלא מכסה תמונת פנים)
-        c.fillStyle = '#fef3c7';
-        c.strokeStyle = '#b45309';
-        c.lineWidth = 1.6;
+        c.fillStyle = '#334155';
         c.beginPath();
-        c.moveTo(-rx * 0.22, -ry * 0.88);
-        c.quadraticCurveTo(0, -ry * 1.62, rx * 0.06, -ry * 1.56);
-        c.quadraticCurveTo(rx * 0.2, -ry * 1.15, rx * 0.22, -ry * 0.88);
+        c.ellipse(0, -ry * 0.72, rx * 0.96, ry * 0.48, 0, Math.PI, Math.PI * 2);
+        c.lineTo(rx * 0.96, -ry * 0.56);
+        c.quadraticCurveTo(0, -ry * 0.74, -rx * 0.96, -ry * 0.56);
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = '#facc15';
+        c.beginPath();
+        c.roundRect(-rx * 0.98, -ry * 0.68, rx * 1.96, ry * 0.18, 4);
+        c.fill();
+
+        c.fillStyle = '#fef3c7';
+        c.strokeStyle = '#92400e';
+        c.lineWidth = Math.max(1.4, rx * 0.07);
+        c.beginPath();
+        c.moveTo(-rx * 0.24, -ry * 0.72);
+        c.quadraticCurveTo(-rx * 0.05, -ry * 1.48, rx * 0.18, -ry * 1.44);
+        c.quadraticCurveTo(rx * 0.16, -ry * 1.02, rx * 0.24, -ry * 0.72);
         c.closePath();
         c.fill();
         c.stroke();
@@ -1706,176 +1764,157 @@
 
       // 3. יובל הרובוט
       function drawYuvalHead(c, r, dizzy = false, cold = false, slot = faceSlots.yuval) {
-        const rx = r;
-        const ry = r * 1.02;
+        const rx = r * 1.02;
+        const ry = r * 0.98;
         c.save();
 
-        // אנטנה מהבהבת בראש
-        c.strokeStyle = '#334155';
-        c.lineWidth = Math.max(2, r * 0.11);
-        c.beginPath();
-        c.moveTo(0, -ry * 0.96);
-        c.lineTo(0, -ry * 1.44);
-        c.stroke();
-        const blink = Math.sin(animTime * 8) > 0;
-        c.fillStyle = blink ? '#ef4444' : '#f59e0b';
-        c.beginPath();
-        c.arc(0, -ry * 1.5, Math.max(3, r * 0.18), 0, Math.PI * 2);
-        c.fill();
-
-        // אוזניות מתכת
         c.fillStyle = '#475569';
         c.strokeStyle = '#1e293b';
-        c.lineWidth = 1.5;
+        c.lineWidth = Math.max(1.2, rx * 0.06);
         c.beginPath();
-        c.roundRect(-rx * 1.18, -ry * 0.3, rx * 0.28, ry * 0.62, 4);
-        c.roundRect(rx * 0.9, -ry * 0.3, rx * 0.28, ry * 0.62, 4);
+        c.roundRect(-rx * 1.18, -ry * 0.26, rx * 0.24, ry * 0.52, 4);
+        c.roundRect(rx * 0.94, -ry * 0.26, rx * 0.24, ry * 0.52, 4);
         c.fill();
         c.stroke();
 
-        // ראש מרובע-מעוגל רובוטי
+        c.strokeStyle = '#475569';
+        c.lineWidth = Math.max(2, rx * 0.1);
+        c.beginPath();
+        c.moveTo(0, -ry * 0.9);
+        c.lineTo(0, -ry * 1.38);
+        c.stroke();
+        c.fillStyle = cold ? '#38bdf8' : '#ef4444';
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = Math.max(1.1, rx * 0.05);
+        c.beginPath();
+        c.arc(0, -ry * 1.44, rx * 0.18, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
         c.save();
         c.beginPath();
-        c.roundRect(-rx, -ry, rx * 2, ry * 2, rx * 0.42);
+        c.roundRect(-rx, -ry * 0.95, rx * 2, ry * 1.9, rx * 0.36);
         c.clip();
         if (!drawFacePhotoClipped(c, slot, rx, ry)) {
-          const mg = c.createLinearGradient(0, -ry, 0, ry);
-          mg.addColorStop(0, '#cbd5e1');
-          mg.addColorStop(1, '#64748b');
+          const mg = c.createLinearGradient(-rx, -ry, rx, ry);
+          mg.addColorStop(0, cold ? '#e0f2fe' : '#e2e8f0');
+          mg.addColorStop(1, cold ? '#93c5fd' : '#94a3b8');
           c.fillStyle = mg;
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
 
-          // מסך עיניים LED
           c.fillStyle = '#0f172a';
           c.beginPath();
-          c.roundRect(-rx * 0.72, -ry * 0.42, rx * 1.44, ry * 0.56, 6);
+          c.roundRect(-rx * 0.72, -ry * 0.42, rx * 1.44, ry * 0.48, 6);
           c.fill();
-          c.fillStyle = '#38bdf8';
+          c.fillStyle = cold ? '#bae6fd' : '#38bdf8';
           c.beginPath();
-          c.arc(-rx * 0.32, -ry * 0.14, Math.max(2.6, rx * 0.14), 0, Math.PI * 2);
-          c.arc(rx * 0.32, -ry * 0.14, Math.max(2.6, rx * 0.14), 0, Math.PI * 2);
+          c.arc(-rx * 0.34, -ry * 0.18, Math.max(2.2, rx * 0.15), 0, Math.PI * 2);
+          c.arc(rx * 0.34, -ry * 0.18, Math.max(2.2, rx * 0.15), 0, Math.PI * 2);
           c.fill();
-          // פה גריל רובוטי
-          c.fillStyle = '#1e293b';
+
+          c.fillStyle = '#334155';
           c.beginPath();
-          c.roundRect(-rx * 0.46, ry * 0.32, rx * 0.92, ry * 0.26, 4);
+          c.roundRect(-rx * 0.52, ry * 0.28, rx * 1.04, ry * 0.32, 4);
           c.fill();
-          c.strokeStyle = '#94a3b8';
-          c.lineWidth = 1.4;
-          [-0.22, 0, 0.22].forEach((fx) => {
+          c.strokeStyle = '#cbd5e1';
+          c.lineWidth = Math.max(1, rx * 0.055);
+          [-0.26, 0, 0.26].forEach((fx) => {
             c.beginPath();
-            c.moveTo(rx * fx, ry * 0.34);
-            c.lineTo(rx * fx, ry * 0.56);
+            c.moveTo(rx * fx, ry * 0.3);
+            c.lineTo(rx * fx, ry * 0.58);
             c.stroke();
+          });
+
+          c.fillStyle = '#475569';
+          [[-0.76, -0.72], [0.76, -0.72], [-0.76, 0.72], [0.76, 0.72]].forEach(([sx, sy]) => {
+            c.beginPath();
+            c.arc(rx * sx, ry * sy, Math.max(1.2, rx * 0.06), 0, Math.PI * 2);
+            c.fill();
           });
         }
         c.restore();
 
-        c.strokeStyle = cold ? '#bae6fd' : '#38bdf8';
-        c.lineWidth = Math.max(2, rx * 0.1);
+        c.strokeStyle = cold ? '#38bdf8' : '#475569';
+        c.lineWidth = Math.max(2, rx * 0.095);
         c.beginPath();
-        c.roundRect(-rx, -ry, rx * 2, ry * 2, rx * 0.42);
+        c.roundRect(-rx, -ry * 0.95, rx * 2, ry * 1.9, rx * 0.36);
         c.stroke();
 
         if (dizzy) drawDizzyStars(c, rx, ry);
         c.restore();
       }
 
-      // 4. נבו השרקרק (כובע עם משקפת מוגבהת וכרבולת נוצות טורקיז-זהב!)
+      // 4. נבו השרקרק
       function drawNevoHead(c, r, dizzy = false, cold = false, slot = faceSlots.nevo) {
         const rx = r;
-        const ry = r * 1.08;
+        const ry = r * 1.06;
         c.save();
 
-        // פנים / תמונה
+        [
+          { ang: -0.45, color: '#0d9488', len: ry * 1.42 },
+          { ang: 0,     color: '#eab308', len: ry * 1.54 },
+          { ang: 0.45,  color: '#f97316', len: ry * 1.38 }
+        ].forEach((f) => {
+          c.save();
+          c.rotate(f.ang);
+          c.fillStyle = f.color;
+          c.beginPath();
+          c.ellipse(0, -f.len * 0.72, rx * 0.16, ry * 0.38, 0, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        });
+
         c.save();
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.clip();
         if (!drawFacePhotoClipped(c, slot, rx, ry)) {
-          // ציור שרקרק עליז וחייכני
           const bg = c.createLinearGradient(0, -ry, 0, ry);
-          bg.addColorStop(0, '#14b8a6');
-          bg.addColorStop(0.55, '#0d9488');
+          bg.addColorStop(0, '#0d9488');
+          bg.addColorStop(0.55, '#14b8a6');
           bg.addColorStop(1, '#facc15');
           c.fillStyle = bg;
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
-          // פס עין שחור של שרקרק
+
+          c.fillStyle = '#fde047';
+          c.beginPath();
+          c.ellipse(0, ry * 0.56, rx * 0.85, ry * 0.58, 0, 0, Math.PI * 2);
+          c.fill();
+
           c.fillStyle = '#0f172a';
           c.beginPath();
-          c.roundRect(-rx * 0.85, -ry * 0.24, rx * 1.7, ry * 0.28, 6);
+          c.roundRect(-rx * 0.92, -ry * 0.28, rx * 1.84, ry * 0.3, 6);
           c.fill();
-          // עיניים נוצצות
+
+          c.fillStyle = '#ef4444';
+          c.beginPath();
+          c.arc(-rx * 0.34, -ry * 0.13, Math.max(2, rx * 0.12), 0, Math.PI * 2);
+          c.arc(rx * 0.34, -ry * 0.13, Math.max(2, rx * 0.12), 0, Math.PI * 2);
+          c.fill();
           c.fillStyle = '#ffffff';
           c.beginPath();
-          c.arc(-rx * 0.32, -ry * 0.1, Math.max(2.6, rx * 0.15), 0, Math.PI * 2);
-          c.arc(rx * 0.32, -ry * 0.1, Math.max(2.6, rx * 0.15), 0, Math.PI * 2);
+          c.arc(-rx * 0.38, -ry * 0.17, Math.max(0.9, rx * 0.045), 0, Math.PI * 2);
+          c.arc(rx * 0.3, -ry * 0.17, Math.max(0.9, rx * 0.045), 0, Math.PI * 2);
           c.fill();
-          c.fillStyle = '#0f172a';
+
+          c.fillStyle = '#1e293b';
+          c.strokeStyle = '#0f172a';
+          c.lineWidth = Math.max(1.2, rx * 0.05);
           c.beginPath();
-          c.arc(-rx * 0.3, -ry * 0.1, Math.max(1.4, rx * 0.075), 0, Math.PI * 2);
-          c.arc(rx * 0.34, -ry * 0.1, Math.max(1.4, rx * 0.075), 0, Math.PI * 2);
-          c.fill();
-          // חיוך / מקור חמוד
-          c.fillStyle = '#b45309';
-          c.beginPath();
-          c.moveTo(-rx * 0.24, ry * 0.22);
-          c.lineTo(rx * 0.24, ry * 0.22);
-          c.lineTo(0, ry * 0.56);
+          c.moveTo(-rx * 0.2, ry * 0.08);
+          c.lineTo(rx * 0.2, ry * 0.08);
+          c.lineTo(0, ry * 0.66);
           c.closePath();
           c.fill();
+          c.stroke();
         }
         c.restore();
 
-        c.strokeStyle = cold ? '#bae6fd' : '#fde047';
-        c.lineWidth = Math.max(2, rx * 0.09);
+        c.strokeStyle = cold ? '#bae6fd' : '#facc15';
+        c.lineWidth = Math.max(1.9, rx * 0.09);
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.stroke();
-
-        // כובע סקי טורקיז-זהב + משקפת מוגבהת שלא מכסה תמונת פנים
-        c.fillStyle = '#0f766e';
-        c.beginPath();
-        c.ellipse(0, -ry * 0.72, rx * 1.0, ry * 0.54, 0, Math.PI, Math.PI * 2);
-        c.lineTo(rx * 1.0, -ry * 0.54);
-        c.quadraticCurveTo(0, -ry * 0.74, -rx * 1.0, -ry * 0.54);
-        c.closePath();
-        c.fill();
-
-        // פס זהב
-        c.fillStyle = '#eab308';
-        c.beginPath();
-        c.roundRect(-rx * 1.02, -ry * 0.67, rx * 2.04, ry * 0.2, 5);
-        c.fill();
-
-        // כרבולת נוצות שרקרק מחוברת לראש הכובע
-        [
-          { ang: -0.35, col: '#14b8a6', h: 0.56 },
-          { ang: 0,     col: '#facc15', h: 0.68 },
-          { ang: 0.35,  col: '#c2410c', h: 0.54 }
-        ].forEach((ft) => {
-          c.save();
-          c.translate(0, -ry * 1.15);
-          c.rotate(ft.ang);
-          c.fillStyle = ft.col;
-          c.beginPath();
-          c.ellipse(0, -ry * ft.h * 0.4, rx * 0.14, ry * ft.h * 0.44, 0, 0, Math.PI * 2);
-          c.fill();
-          c.restore();
-        });
-
-        // משקפת סקי מוגבהת
-        c.fillStyle = '#0f172a';
-        c.beginPath();
-        c.roundRect(-rx * 0.84, -ry * 0.94, rx * 1.68, ry * 0.38, 8);
-        c.fill();
-        const ng = c.createLinearGradient(-rx * 0.7, -ry * 0.88, rx * 0.7, -ry * 0.58);
-        ng.addColorStop(0, '#2dd4bf');
-        ng.addColorStop(1, '#facc15');
-        c.fillStyle = ng;
-        c.beginPath();
-        c.roundRect(-rx * 0.72, -ry * 0.87, rx * 1.44, ry * 0.24, 5);
-        c.fill();
 
         if (dizzy) drawDizzyStars(c, rx, ry);
         c.restore();
@@ -1883,172 +1922,253 @@
 
       // 5. מפלצת השלג (Yeti)
       function drawMonsterHead(c, r, dizzy = false, cold = false, slot = faceSlots.monster) {
-        const rx = r * 1.02;
+        const rx = r;
         const ry = r * 1.06;
         c.save();
 
-        // קוצי פרווה לבנים מסביב
         c.fillStyle = '#e2e8f0';
         c.strokeStyle = '#94a3b8';
-        c.lineWidth = 1.6;
+        c.lineWidth = Math.max(1.6, rx * 0.075);
         c.beginPath();
         const spikes = 12;
         for (let i = 0; i < spikes * 2; i++) {
           const ang = (Math.PI * 2 * i) / (spikes * 2);
-          const rad = i % 2 === 0 ? 1.18 : 0.96;
+          const rad = i % 2 === 0 ? 1.15 : 0.94;
           const px = Math.cos(ang) * rx * rad;
           const py = Math.sin(ang) * ry * rad;
-          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          if (i === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
         }
         c.closePath();
         c.fill();
         c.stroke();
 
-        // פנים / תמונה
+        const irx = rx * 0.82;
+        const iry = ry * 0.82;
         c.save();
         c.beginPath();
-        c.ellipse(0, 0, rx * 0.92, ry * 0.92, 0, 0, Math.PI * 2);
+        c.ellipse(0, ry * 0.04, irx, iry, 0, 0, Math.PI * 2);
         c.clip();
-        if (!drawFacePhotoClipped(c, slot, rx * 0.92, ry * 0.92)) {
+        if (!drawFacePhotoClipped(c, slot, irx, iry)) {
           c.fillStyle = '#64748b';
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
-          // גבות כועסות
+
           c.fillStyle = '#f8fafc';
           c.beginPath();
-          c.moveTo(-rx * 0.68, -ry * 0.36); c.lineTo(-rx * 0.08, -ry * 0.14); c.lineTo(-rx * 0.18, -ry * 0.44);
+          c.moveTo(-rx * 0.72, -ry * 0.36); c.lineTo(-rx * 0.06, -ry * 0.1); c.lineTo(-rx * 0.18, -ry * 0.42);
           c.closePath(); c.fill();
           c.beginPath();
-          c.moveTo(rx * 0.68, -ry * 0.36); c.lineTo(rx * 0.08, -ry * 0.14); c.lineTo(rx * 0.18, -ry * 0.44);
+          c.moveTo(rx * 0.72, -ry * 0.36); c.lineTo(rx * 0.06, -ry * 0.1); c.lineTo(rx * 0.18, -ry * 0.42);
           c.closePath(); c.fill();
-          // עיניים זוהרות
+
           c.fillStyle = '#fde047';
           c.beginPath();
-          c.arc(-rx * 0.32, -ry * 0.12, Math.max(2, rx * 0.13), 0, Math.PI * 2);
-          c.arc(rx * 0.32, -ry * 0.12, Math.max(2, rx * 0.13), 0, Math.PI * 2);
+          c.arc(-rx * 0.3, -ry * 0.1, rx * 0.14, 0, Math.PI * 2);
+          c.arc(rx * 0.3, -ry * 0.1, rx * 0.14, 0, Math.PI * 2);
           c.fill();
           c.fillStyle = '#b91c1c';
           c.beginPath();
-          c.arc(-rx * 0.32, -ry * 0.12, Math.max(1.2, rx * 0.065), 0, Math.PI * 2);
-          c.arc(rx * 0.32, -ry * 0.12, Math.max(1.2, rx * 0.065), 0, Math.PI * 2);
+          c.arc(-rx * 0.3, -ry * 0.1, rx * 0.065, 0, Math.PI * 2);
+          c.arc(rx * 0.3, -ry * 0.1, rx * 0.065, 0, Math.PI * 2);
           c.fill();
-          // פה שואג ושיניים
-          const roar = chompTimer > 0 ? 0.45 + Math.abs(Math.sin(animTime * 24)) * 0.25 : 0.34;
+
+          const mh = ry * 0.38;
           c.fillStyle = '#450a0a';
           c.beginPath();
-          c.ellipse(0, ry * 0.38, rx * 0.54, ry * roar, 0, 0, Math.PI * 2);
+          c.ellipse(0, ry * 0.38, rx * 0.5, mh, 0, 0, Math.PI * 2);
           c.fill();
+
           c.fillStyle = '#f43f5e';
           c.beginPath();
-          c.ellipse(0, ry * 0.52, rx * 0.26, ry * 0.14, 0, 0, Math.PI);
+          c.ellipse(0, ry * 0.52, rx * 0.25, mh * 0.38, 0, 0, Math.PI);
           c.fill();
+
           c.fillStyle = '#ffffff';
-          [-0.3, -0.1, 0.1, 0.3].forEach((fx) => {
+          [-0.32, -0.11, 0.11, 0.32].forEach((fp) => {
             c.beginPath();
-            c.moveTo(rx * (fx - 0.08), ry * 0.12);
-            c.lineTo(rx * fx, ry * 0.34);
-            c.lineTo(rx * (fx + 0.08), ry * 0.12);
+            c.moveTo(rx * (fp - 0.08), ry * 0.08);
+            c.lineTo(rx * fp, ry * 0.32);
+            c.lineTo(rx * (fp + 0.08), ry * 0.08);
             c.closePath();
             c.fill();
           });
         }
         c.restore();
 
-        c.strokeStyle = '#cbd5e1';
-        c.lineWidth = Math.max(1.6, rx * 0.08);
+        c.strokeStyle = '#64748b';
+        c.lineWidth = Math.max(1.5, rx * 0.07);
         c.beginPath();
-        c.ellipse(0, 0, rx * 0.92, ry * 0.92, 0, 0, Math.PI * 2);
+        c.ellipse(0, ry * 0.04, irx, iry, 0, 0, Math.PI * 2);
         c.stroke();
-
-        // קרני מפלצת קטנות בצדדים
-        c.fillStyle = '#e7e5e4';
-        c.strokeStyle = '#78716c';
-        c.lineWidth = 1.2;
-        [-1, 1].forEach((side) => {
-          c.beginPath();
-          c.moveTo(side * rx * 0.48, -ry * 0.85);
-          c.quadraticCurveTo(side * rx * 0.85, -ry * 1.25, side * rx * 0.72, -ry * 1.4);
-          c.quadraticCurveTo(side * rx * 0.52, -ry * 1.15, side * rx * 0.32, -ry * 0.9);
-          c.closePath();
-          c.fill();
-          c.stroke();
-        });
 
         if (dizzy) drawDizzyStars(c, rx, ry);
         c.restore();
       }
 
-      // 6. בידר הטבעוני (מפהק ועייף!)
+      // 6. בידר הטבעוני
       function drawBiderHead(c, r, dizzy = false, cold = false, slot = faceSlots.bider) {
         const rx = r * 0.96;
-        const ry = r * 1.06;
+        const ry = r * 1.08;
         c.save();
 
-        // פנים / תמונה
         c.save();
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.clip();
         if (!drawFacePhotoClipped(c, slot, rx, ry)) {
-          // עור קצת חיוור מעייפות
-          c.fillStyle = '#e7e5c9';
+          c.fillStyle = '#eed0b4';
           c.fillRect(-rx, -ry, rx * 2, ry * 2);
-          // זקנקן דק
-          c.fillStyle = '#57534e';
+
+          c.fillStyle = 'rgba(100, 116, 139, 0.25)';
           c.beginPath();
-          c.ellipse(0, ry * 0.58, rx * 0.42, ry * 0.25, 0, 0, Math.PI);
+          c.ellipse(-rx * 0.32, -ry * 0.02, rx * 0.2, ry * 0.09, 0, 0, Math.PI * 2);
+          c.ellipse(rx * 0.32, -ry * 0.02, rx * 0.2, ry * 0.09, 0, 0, Math.PI * 2);
           c.fill();
-          // עיניים עצומות חצי / עייפות עם שקיות מתחת
+
           c.strokeStyle = '#365314';
-          c.lineWidth = Math.max(1.8, rx * 0.09);
+          c.lineWidth = Math.max(1.6, rx * 0.09);
+          c.lineCap = 'round';
           c.beginPath();
-          c.arc(-rx * 0.32, -ry * 0.1, rx * 0.18, 0.15, Math.PI - 0.15);
-          c.arc(rx * 0.32, -ry * 0.1, rx * 0.18, 0.15, Math.PI - 0.15);
+          c.moveTo(-rx * 0.48, -ry * 0.14); c.lineTo(-rx * 0.16, -ry * 0.1);
+          c.moveTo(rx * 0.16, -ry * 0.1);   c.lineTo(rx * 0.48, -ry * 0.14);
           c.stroke();
-          c.strokeStyle = '#a3a38a';
-          c.lineWidth = 1.2;
+
+          c.fillStyle = '#4d7c0f';
           c.beginPath();
-          c.arc(-rx * 0.32, ry * 0.02, rx * 0.17, 0.25, Math.PI - 0.25);
-          c.arc(rx * 0.32, ry * 0.02, rx * 0.17, 0.25, Math.PI - 0.25);
-          c.stroke();
-          // פה מפהק עגול
-          c.fillStyle = '#7f1d1d';
-          c.beginPath();
-          c.ellipse(0, ry * 0.36, rx * 0.2, ry * 0.22, 0, 0, Math.PI * 2);
+          c.ellipse(0, ry * 0.38, rx * 0.18, ry * 0.2, 0, 0, Math.PI * 2);
           c.fill();
         }
         c.restore();
 
-        c.strokeStyle = '#84cc16';
+        c.strokeStyle = '#a3e635';
+        c.lineWidth = Math.max(1.8, rx * 0.085);
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.stroke();
+
+        c.fillStyle = '#4d7c0f';
+        c.beginPath();
+        c.ellipse(0, -ry * 0.72, rx * 1.0, ry * 0.54, 0, Math.PI, Math.PI * 2);
+        c.lineTo(rx * 1.0, -ry * 0.54);
+        c.quadraticCurveTo(0, -ry * 0.76, -rx * 1.0, -ry * 0.54);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#a3e635';
+        c.beginPath();
+        c.roundRect(-rx * 1.02, -ry * 0.68, rx * 2.04, ry * 0.2, 5);
+        c.fill();
+
+        c.strokeStyle = '#365314';
+        c.lineWidth = Math.max(1.4, rx * 0.075);
+        c.beginPath();
+        c.moveTo(0, -ry * 1.18);
+        c.lineTo(0, -ry * 1.44);
+        c.stroke();
+        c.fillStyle = '#84cc16';
+        c.beginPath();
+        c.ellipse(-rx * 0.18, -ry * 1.42, rx * 0.18, ry * 0.1, -0.5, 0, Math.PI * 2);
+        c.ellipse(rx * 0.18, -ry * 1.42, rx * 0.18, ry * 0.1, 0.5, 0, Math.PI * 2);
+        c.fill();
+
+        if (dizzy) drawDizzyStars(c, rx, ry);
+        c.restore();
+      }
+
+      // 7. אמרי הזב"מ
+      function drawAmriHead(c, r, dizzy = false, cold = false, slot = faceSlots.amri) {
+        const rx = r * 0.98;
+        const ry = r * 1.06;
+        c.save();
+
+        c.save();
+        c.beginPath();
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.clip();
+        if (!drawFacePhotoClipped(c, slot, rx, ry)) {
+          c.fillStyle = '#f2cba5';
+          c.fillRect(-rx, -ry, rx * 2, ry * 2);
+          c.fillStyle = '#3b0764';
+          c.beginPath();
+          c.arc(-rx * 0.32, -ry * 0.08, Math.max(1.8, rx * 0.09), 0, Math.PI * 2);
+          c.arc(rx * 0.32, -ry * 0.08, Math.max(1.8, rx * 0.09), 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#7e22ce';
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.moveTo(-rx * 0.48, -ry * 0.22); c.lineTo(-rx * 0.16, -ry * 0.18);
+          c.moveTo(rx * 0.48, -ry * 0.22);  c.lineTo(rx * 0.16, -ry * 0.18);
+          c.stroke();
+          c.strokeStyle = '#581c87';
+          c.lineWidth = Math.max(1.6, rx * 0.08);
+          c.beginPath();
+          c.ellipse(0, ry * 0.34, rx * 0.18, dizzy ? ry * 0.22 : ry * 0.08, 0, 0, Math.PI * 2);
+          c.stroke();
+        }
+        c.restore();
+
+        c.strokeStyle = '#c084fc';
         c.lineWidth = Math.max(1.8, rx * 0.08);
         c.beginPath();
         c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.stroke();
 
-        // כובע צמר ירוק-זית רפוי עם עלה קטן
-        c.fillStyle = '#4d7c0f';
+        c.fillStyle = '#6b21a8';
         c.beginPath();
         c.ellipse(0, -ry * 0.72, rx * 1.0, ry * 0.56, 0, Math.PI, Math.PI * 2);
-        c.lineTo(rx * 1.0, -ry * 0.52);
-        c.quadraticCurveTo(0, -ry * 0.74, -rx * 1.0, -ry * 0.52);
+        c.lineTo(rx * 1.0, -ry * 0.54);
+        c.quadraticCurveTo(0, -ry * 0.74, -rx * 1.0, -ry * 0.54);
         c.closePath();
         c.fill();
-        c.fillStyle = '#a3e635';
+        c.fillStyle = '#e9d5ff';
         c.beginPath();
         c.roundRect(-rx * 1.02, -ry * 0.66, rx * 2.04, ry * 0.2, 5);
         c.fill();
 
-        // עלה טבעוני קטן למעלה
-        c.fillStyle = '#22c55e';
+        if (dizzy) drawDizzyStars(c, rx, ry);
+        c.restore();
+      }
+
+      // 8. סעדיה
+      function drawSaadiaHead(c, r, dizzy = false, cold = false, slot = faceSlots.saadia) {
+        const rx = r;
+        const ry = r * 1.06;
+        c.save();
+
+        c.save();
         c.beginPath();
-        c.ellipse(rx * 0.14, -ry * 1.32, rx * 0.24, ry * 0.14, -0.5, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = '#166534';
-        c.lineWidth = 1.4;
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        c.clip();
+        if (!drawFacePhotoClipped(c, slot, rx, ry)) {
+          c.fillStyle = '#eab690';
+          c.fillRect(-rx, -ry, rx * 2, ry * 2);
+          c.fillStyle = '#0f172a';
+          c.beginPath();
+          c.arc(-rx * 0.32, -ry * 0.1, Math.max(2, rx * 0.1), 0, Math.PI * 2);
+          c.arc(rx * 0.32, -ry * 0.1, Math.max(2, rx * 0.1), 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#7f1d1d';
+          c.lineWidth = Math.max(2, rx * 0.11);
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(-rx * 0.56, -ry * 0.34); c.lineTo(-rx * 0.12, -ry * 0.18);
+          c.moveTo(rx * 0.56, -ry * 0.34);  c.lineTo(rx * 0.12, -ry * 0.18);
+          c.stroke();
+          c.fillStyle = '#7f1d1d';
+          c.beginPath();
+          c.roundRect(-rx * 0.28, ry * 0.22, rx * 0.56, ry * 0.26, 6);
+          c.fill();
+          c.fillStyle = '#ffffff';
+          c.fillRect(-rx * 0.22, ry * 0.24, rx * 0.44, ry * 0.08);
+        }
+        c.restore();
+
+        c.strokeStyle = '#ef4444';
+        c.lineWidth = Math.max(2, rx * 0.09);
         c.beginPath();
-        c.moveTo(0, -ry * 1.15);
-        c.lineTo(rx * 0.06, -ry * 1.28);
+        c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         c.stroke();
 
+        drawBeanieAndGoggles(c, rx, ry, '#b91c1c', '#1e293b', '#facc15', '#ef4444');
         if (dizzy) drawDizzyStars(c, rx, ry);
         c.restore();
       }
@@ -2137,10 +2257,13 @@
       }
 
       function positionYetiBanner() {
-        if (!yetiBanner || !hud) return;
-        const rect = hud.getBoundingClientRect();
-        const topPx = Math.max(64, Math.round(rect.bottom + 8));
-        yetiBanner.style.top = topPx + 'px';
+        if (!yetiBanner) return;
+        // הבאנר נשאר מעוגן לתחתית המסך מעל כפתורי המגע כדי לא להסתיר את הגולש או את המפלצת
+        yetiBanner.style.top = '';
+        if (toastEl) {
+          const bannerVisible = !yetiBanner.classList.contains('hidden');
+          toastEl.classList.toggle('with-banner', bannerVisible);
+        }
       }
 
       function getSlopeBounds() {
@@ -2184,6 +2307,7 @@
           riderX = Math.max(minX + 18, Math.min(maxX - 18, riderX || width / 2));
           riderY = Math.min(height * 0.35, 240);
         }
+        cycleLastX = Math.max(minX + 46, Math.min(maxX - 46, cycleLastX || width / 2));
 
         initSideTrees();
         if (snowflakes.length === 0) {
@@ -2202,9 +2326,94 @@
       }
 
       /* ============================================================
-         9. אתחול ריצה, HUD, חלקיקים וטקסט צף
+         9. אתחול ריצה, מחזור חפצים מסונכרן, HUD, חלקיקים וטקסט צף
          ============================================================ */
+      function resetSupplyCycle(showNotice = false) {
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          if (isCyclePickup(pickups[i].type)) pickups.splice(i, 1);
+        }
+        hasPower = false;
+        beerCount = 0;
+        needLevel = 0;
+        cycleSpawned = 0;
+        cycleCollected = 0;
+        cycleSpawnTimer = showNotice ? 2.1 : 1.9;
+        cycleReadyYetiTimer = -1;
+        cycleMissedAnnounced = false;
+        cycleLastX = Math.max(getSlopeBounds().minX + 46, Math.min(getSlopeBounds().maxX - 46, riderX || width / 2));
+
+        if (showNotice && hasSupplyCycle(selectedChar)) {
+          const cfg = CHAR_CONFIGS[selectedChar];
+          showToast(`סבב חדש: אסוף ${cfg.cycleTarget} ${cfg.cycleItemPlural} מתוך ${cfg.cycleMaxSpawn} לפני המפלצת!`);
+        }
+      }
+
+      function spawnCyclePickup() {
+        const cfg = CHAR_CONFIGS[selectedChar];
+        if (!cfg || !cfg.cycleType) return;
+
+        const { minX, maxX } = getSlopeBounds();
+        const pad = 46;
+        const leftBound = minX + pad;
+        const rightBound = Math.max(leftBound, maxX - pad);
+        const slopeW = Math.max(40, rightBound - leftBound);
+
+        // מיקום נגיש ביחס לחפץ הקודם — לא מקפיץ מצד לצד בצורה בלתי אפשרית
+        const maxJumpX = Math.min(200, Math.max(95, slopeW * 0.52));
+        let baseX = cycleLastX + (Math.random() * 2 - 1) * maxJumpX;
+        if (Math.abs(baseX - cycleLastX) < 42 && slopeW > 95) {
+          baseX += (cycleLastX > width / 2 ? -58 : 58);
+        }
+        baseX = Math.max(leftBound, Math.min(rightBound, baseX));
+
+        const spawnY = height + 72;
+        const candidateOffsets = [0, 58, -58, 116, -116, 174, -174];
+        let chosenX = baseX;
+
+        for (const off of candidateOffsets) {
+          const cx = Math.max(leftBound, Math.min(rightBound, baseX + off));
+          let blocked = false;
+          for (const o of obstacles) {
+            if (Math.abs(o.y - spawnY) < 76 && Math.abs(o.x - cx) < 54) {
+              blocked = true;
+              break;
+            }
+          }
+          if (!blocked) {
+            for (const p of pickups) {
+              if (Math.abs(p.y - spawnY) < 74 && Math.abs(p.x - cx) < 56) {
+                blocked = true;
+                break;
+              }
+            }
+          }
+          if (!blocked) {
+            chosenX = cx;
+            break;
+          }
+        }
+
+        let pType = cfg.cycleType;
+        if (pType === 'snack') {
+          pType = Math.random() < 0.5 ? 'cheetos' : 'doritos';
+        }
+        cycleSpawned++;
+        cycleLastX = chosenX;
+        pickups.push({
+          type: pType,
+          x: chosenX,
+          y: spawnY,
+          phase: Math.random() * Math.PI * 2,
+          cycleIdx: cycleSpawned,
+          cycleMax: cfg.cycleMaxSpawn
+        });
+      }
+
+      // איפוס מלא של מצב המשחק והעולם לפני התחלת ריצה חדשה
       function resetGame() {
+        const { minX, maxX } = getSlopeBounds();
+
+        // ניקוד, מרחק, חיים ועקומת מהירות
         score = 0;
         distMeters = 0;
         playTime = 0;
@@ -2216,9 +2425,11 @@
         shakeTime = 0;
         shakeMag = 0;
         flashTimer = 0;
+        flashColor = '#facc15';
         gameOverCause = 'obstacle';
         chompTimer = 0;
 
+        // מיקום ופיזיקת הגולש
         riderX = width / 2;
         riderY = Math.min(height * 0.35, 240);
         riderVx = 0;
@@ -2227,33 +2438,45 @@
         airVel = 0;
         airSpin = 0;
 
+        // יכולות ומצבי משחק
         combo = 0;
         comboTimer = 0;
         speedBoostTimer = 0;
         hasPower = false;
         beerCount = 0;
-        needLevel = 100;
-        needWarnCooldown = 0;
+        needLevel = 0;
         coldTimer = 0;
         clothesRespawnTimer = 0;
         coldBreathTimer = 0;
         isNaked = false;
 
+        // מחזור איסוף (3 מתוך 5 בין מפלצות לקרנף, יובל ונבו)
+        cycleSpawned = 0;
+        cycleCollected = 0;
+        cycleSpawnTimer = 2.0;
+        cycleReadyYetiTimer = -1;
+        cycleMissedAnnounced = false;
+        cycleLastX = Math.max(minX + 46, Math.min(maxX - 46, riderX));
+
+        // מפלצת השלג
         yetiState = 'idle';
         yetiX = width / 2;
-        yetiY = -140;
+        yetiY = -120;
         yetiVx = 0;
         yetiVy = 0;
         yetiRot = 0;
         yetiStepPhase = 0;
-        yetiNextTimer = 20;
+        yetiNextTimer = 20 + Math.random() * 6;
         yetiWave = 0;
         yetiMockedBider = false;
 
-        // בידר הטבעוני: מגיע אחרי 10–20 שנ׳!
+        // דמויות אירועים במדרון
         bider = null;
         biderTimer = BIDER_FIRST_MIN + Math.random() * (BIDER_FIRST_MAX - BIDER_FIRST_MIN);
+        amriSaadia = null;
+        amriSaadiaTimer = AMRI_SAADIA_FIRST_MIN + Math.random() * (AMRI_SAADIA_FIRST_MAX - AMRI_SAADIA_FIRST_MIN);
 
+        // ניקוי ישויות ואפקטים
         obstacles = [];
         gates = [];
         ramps = [];
@@ -2262,31 +2485,141 @@
         floatingTexts = [];
         trailPoints = [];
 
-        nextObstacleDist = 24;
-        nextGateDist = 80;
-        nextRampDist = 115;
-        nextDeerDist = 120 + Math.random() * 60;
-        nextSpecialDist = 105 + Math.random() * 45; // מגפיים לאשאי / בירה לקרנף
-        nextNeedDist = 45;                          // חטיף ליובל / מים לנבו
-        nextRouletteDist = 190 + Math.random() * 70;
+        // מרחקי הופעה ראשונים
+        nextObstacleDist = 20;
+        nextGateDist = 55 + Math.random() * 25;
+        nextRampDist = 75 + Math.random() * 35;
+        nextDeerDist = 140 + Math.random() * 60;
+        nextSpecialDist = selectedChar === 'rider' ? (120 + Math.random() * 60) : 999999;
+        nextRouletteDist = 180 + Math.random() * 70;
         lastRouletteEndDist = 0;
 
-        // ניקוי מטמון HUD כך שהכל יתעדכן מיד
-        Object.keys(hudCache).forEach((k) => delete hudCache[k]);
+        // איפוס מצב רולטה
+        rouletteSpinning = false;
+        rouletteFinished = false;
+        rouletteWon = false;
+
+        if (hasSupplyCycle(selectedChar)) {
+          resetSupplyCycle(false);
+        }
+
+        if (yetiBanner) yetiBanner.classList.add('hidden');
         updateHUD();
       }
 
+      // התחלת משחק חדש עבור הדמות הנבחרת
       function startGame() {
         ensureAudio();
         clearInputs();
         resetGame();
         lastFrameTime = performance.now();
         showScreen('playing');
-        SFX.pickup();
+        if (hasSupplyCycle(selectedChar)) {
+          const cfg = CHAR_CONFIGS[selectedChar];
+          showToast(`אסוף ${cfg.cycleTarget} ${cfg.cycleItemPlural} מתוך ${cfg.cycleMaxSpawn} לפני מפלצת השלג!`);
+        }
+      }
+
+      function getBottomFloatingBaseY() {
+        const bannerOpen = yetiBanner && !yetiBanner.classList.contains('hidden');
+        const toastOpen = toastEl && toastEl.classList.contains('show');
+        let reserve = 122; // מרווח בטוח מעל כפתורי המגע
+        if (bannerOpen) reserve += 40;
+        if (toastOpen) reserve += 44;
+        return Math.max(Math.min(height * 0.72, height - reserve), riderY + 125);
+      }
+
+      function measureFloatingTextWidth(text, size) {
+        try {
+          ctx.save();
+          ctx.font = `900 ${size}px 'Heebo', sans-serif`;
+          const w = ctx.measureText(text).width;
+          ctx.restore();
+          return w;
+        } catch (e) {
+          return String(text || '').length * size * 0.56;
+        }
       }
 
       function addFloatingText(x, y, text, color = '#0f172a', size = 18) {
-        floatingTexts.push({ x, y, text, color, size, life: 1.2, maxLife: 1.2 });
+        let fx = x;
+        let fy = y;
+        let fSize = size;
+        let vy = 32;
+        let lane = 'world';
+        let maxLife = 1.2;
+
+        // מניעת חפיפה של הודעות צפות על הגולש (כולל בזמן קפיצה)
+        const riderTop = riderY - airHeight - 108;
+        const riderBottom = riderY + 46;
+        const nearRider = (gameState === 'playing')
+          && Math.abs(x - riderX) < 64
+          && y > riderTop
+          && y < riderBottom;
+
+        if (nearRider) {
+          const textW = measureFloatingTextWidth(text, fSize);
+          const padX = 14;
+          const riderClearX = 56;
+          const rightSpace = (width - padX) - (riderX + riderClearX);
+          const leftSpace = (riderX - riderClearX) - padX;
+          const bestSideSpace = Math.max(rightSpace, leftSpace);
+
+          // הודעות ארוכות או כשאין מספיק מרווח בצד עוברות לאזור התחתון הרחק מהגולש
+          const useBottomLane = textW > 135 || bestSideSpace < textW + 10;
+
+          if (useBottomLane) {
+            lane = 'bottom';
+            fSize = Math.min(fSize, width < 440 ? 14.5 : 16.5);
+            const scaledW = measureFloatingTextWidth(text, fSize);
+            const halfW = scaledW / 2 + 14;
+            fx = Math.max(halfW + 8, Math.min(width - halfW - 8, width / 2));
+            fy = getBottomFloatingBaseY();
+
+            // שמירה על מקסימום שתי הודעות תחתונות מרווחות ללא חפיפה
+            const activeBottom = floatingTexts.filter((ft) => ft.lane === 'bottom' && ft.life > 0.15);
+            if (activeBottom.length >= 2) {
+              activeBottom.sort((a, b) => a.life - b.life);
+              const idx = floatingTexts.indexOf(activeBottom[0]);
+              if (idx >= 0) floatingTexts.splice(idx, 1);
+            }
+            for (const ft of floatingTexts) {
+              if (ft.lane === 'bottom' && Math.abs(ft.y - fy) < 30) {
+                fy -= 32;
+              }
+            }
+            vy = 10;
+            maxLife = 1.65;
+          } else {
+            // הודעות קצרות מוצגות בצד הפנוי של הגולש עם מרווח נקי ממנו
+            lane = 'side';
+            const goRight = rightSpace >= leftSpace;
+            const halfW = textW / 2;
+            fx = goRight
+              ? riderX + riderClearX + halfW + 4
+              : riderX - riderClearX - halfW - 4;
+            fx = Math.max(halfW + padX, Math.min(width - halfW - padX, fx));
+            fy = Math.max(105, riderY - airHeight - 16);
+
+            for (const ft of floatingTexts) {
+              if (ft.lane === 'side' && Math.abs(ft.x - fx) < 90 && Math.abs(ft.y - fy) < 26) {
+                fy -= 26;
+              }
+            }
+            vy = 26;
+            maxLife = 1.15;
+          }
+        } else {
+          // שמירה על הודעות עולם (בידר, התרסקות וכו׳) בתוך גבולות המסך
+          const halfW = measureFloatingTextWidth(text, fSize) / 2;
+          if (width > halfW * 2 + 20) {
+            fx = Math.max(halfW + 10, Math.min(width - halfW - 10, fx));
+          } else {
+            fx = width / 2;
+          }
+        }
+
+        floatingTexts.push({ x: fx, y: fy, text, color, size: fSize, vy, lane, life: maxLife, maxLife });
       }
 
       function spawnBurst(x, y, color, count = 14, speedScale = 1) {
@@ -2315,6 +2648,10 @@
         }
       }
 
+      function isPlayerYetiProtected() {
+        return hasPower;
+      }
+
       function updateHUD() {
         const cfg = CHAR_CONFIGS[selectedChar];
         setTextCached(hudScore, 'score', Math.round(score).toLocaleString('he-IL'));
@@ -2329,26 +2666,50 @@
         setTextCached(hudPace, 'pace', `קצב: ${pacePct}%`);
         setClassCached(hudPace, 'paceMax', 'text-rose-300', pacePct >= 100);
 
-        // מד שובע / מים (יובל ונבו)
+        // מד חטיפים / מים (יובל ונבו: 3 מתוך 5 בין מפלצות)
         const hasNeed = Boolean(cfg.needType);
         setClassCached(hudNeed, 'needVis', 'hidden', !hasNeed);
         if (hasNeed) {
-          setTextCached(hudNeedLabel, 'needLbl', cfg.needType === 'food' ? '🍟 שובע' : '💧 מים');
-          const w = Math.max(0, Math.min(100, needLevel));
+          setTextCached(hudNeedLabel, 'needLbl', cfg.needType === 'food' ? '🍟 חטיפים' : '💧 מים');
+          const collectedShown = Math.min(cfg.cycleTarget, cycleCollected);
+          const pct = (collectedShown / cfg.cycleTarget) * 100;
           if (hudNeedFill) {
-            hudNeedFill.style.width = w.toFixed(0) + '%';
-            hudNeedFill.style.backgroundColor = w > 45 ? '#22c55e' : (w > 20 ? '#f59e0b' : '#ef4444');
+            hudNeedFill.style.width = pct.toFixed(0) + '%';
+            hudNeedFill.style.backgroundColor = hasPower
+              ? '#22c55e'
+              : ((cycleMissedAnnounced || yetiState === 'chasing') ? '#ef4444' : '#f59e0b');
           }
-          const isSafe = needLevel > 0;
-          setTextCached(hudNeedState, 'needSt', isSafe ? 'מוגן' : (cfg.needType === 'food' ? 'רעב!' : 'צמא!'));
-          setClassCached(hudNeedState, 'needBad', 'text-rose-300', !isSafe);
-          setClassCached(hudNeedState, 'needGood', 'text-emerald-200', isSafe);
+          let stateText = '';
+          if (hasPower) {
+            stateText = `מוגן (${cfg.cycleTarget}/${cfg.cycleTarget})`;
+          } else if (cycleMissedAnnounced || yetiState === 'chasing') {
+            stateText = `חשוף! (${collectedShown}/${cfg.cycleTarget})`;
+          } else {
+            stateText = `${collectedShown}/${cfg.cycleTarget} · הופיעו ${cycleSpawned}/${cfg.cycleMaxSpawn}`;
+          }
+          setTextCached(hudNeedState, 'needSt', stateText);
+          setClassCached(hudNeedState, 'needBad', 'text-rose-300', !hasPower && (cycleMissedAnnounced || yetiState === 'chasing'));
+          setClassCached(hudNeedState, 'needGood', 'text-emerald-200', hasPower);
+          setClassCached(hudNeedState, 'needMid', 'text-amber-200', !hasPower && !(cycleMissedAnnounced || yetiState === 'chasing'));
         }
 
-        // בירה (קרנף)
+        // בירה (קרנף: 3 מתוך 5 לפני מפלצת)
         const showBeer = selectedChar === 'rhino' && !hasPower;
         setClassCached(hudBeer, 'beerVis', 'hidden', !showBeer);
-        if (showBeer) setTextCached(hudBeerCount, 'beer', `${beerCount}/3`);
+        if (showBeer) {
+          const collectedShown = Math.min(cfg.cycleTarget, beerCount);
+          const pct = (collectedShown / cfg.cycleTarget) * 100;
+          if (hudBeerFill) {
+            hudBeerFill.style.width = pct.toFixed(0) + '%';
+            hudBeerFill.style.backgroundColor = (cycleMissedAnnounced || yetiState === 'chasing') ? '#ef4444' : '#f59e0b';
+          }
+          const txt = (cycleMissedAnnounced || yetiState === 'chasing')
+            ? `חשוף! (${collectedShown}/3)`
+            : `${collectedShown}/3 · הופיעו ${cycleSpawned}/5`;
+          setTextCached(hudBeerCount, 'beer', txt);
+          setClassCached(hudBeerCount, 'beerBad', 'text-rose-300', cycleMissedAnnounced || yetiState === 'chasing');
+          setClassCached(hudBeerCount, 'beerMid', 'text-amber-200', !(cycleMissedAnnounced || yetiState === 'chasing'));
+        }
 
         // כוח מיוחד (סופרמאטיק / מנג׳יינה)
         const showPower = (selectedChar === 'rider' || selectedChar === 'rhino') && hasPower;
@@ -2384,24 +2745,19 @@
           if (selectedChar === 'rider') {
             txt = canKick ? '✨ מגפי סופרמאטיק מוכנים לבעיטה!' : '⚠️ מפלצת השלג מאחוריך! השג מגפיים!';
           } else if (selectedChar === 'rhino') {
-            txt = canKick ? '✨ מצב מנג׳יינה מוכן לבעיטה!' : '⚠️ מפלצת השלג מאחוריך! אסוף 3 בירות!';
+            txt = canKick ? '✨ מצב מנג׳יינה מוכן לבעיטה!' : `⚠️ לא אספת 3 בירות (${Math.min(3, beerCount)}/3)! ברח מהמפלצת!`;
           } else if (selectedChar === 'yuval') {
-            txt = canKick ? '🤖 אמאל׳ה רובוט! מוכן לבעיטה (×2)!' : '⚠️ יובל רעב! אסוף צ׳יטוס / דוריטוס!';
+            txt = canKick ? '🤖 יובל שבע ומוכן לבעיטה (×2)!' : `⚠️ לא אספת 3 חטיפים (${Math.min(3, cycleCollected)}/3)! ברח מהמפלצת!`;
           } else if (selectedChar === 'nevo') {
-            txt = canKick ? '🐦 נבו חזק! מוכן לבעיטה (×4)!' : '⚠️ נבו צמא! אסוף כוס מים!';
+            txt = canKick ? '🐦 נבו רווי ומוכן לבעיטה (×4)!' : `⚠️ לא אספת 3 כוסות מים (${Math.min(3, cycleCollected)}/3)! ברח מהמפלצת!`;
           }
           setTextCached(yetiBanner, 'yetiTxt', txt);
           positionYetiBanner();
         }
       }
 
-      function isPlayerYetiProtected() {
-        if (selectedChar === 'rider' || selectedChar === 'rhino') return hasPower;
-        return needLevel > 0;
-      }
-
       /* ============================================================
-         10. יצירת אובייקטים (מכשולים, שערים, רמפות, אספקה, בידר)
+         10. יצירת אובייקטים (מכשולים, שערים, רמפות, בידר, אמרי+סעדיה)
          ============================================================ */
       function spawnObstacleCluster() {
         const { minX, maxX } = getSlopeBounds();
@@ -2412,12 +2768,24 @@
         for (let i = 0; i < count; i++) {
           const ox = minX + 16 + Math.random() * Math.max(20, span - 32);
           if (Math.abs(ox - safeCenter) < safeHalf) continue;
+          const oy = height + 65 + Math.random() * 35;
+
+          // מניעת הנחת מכשול על בירה / חטיף / מים כך שתמיד יהיה הוגן לאסוף אותם
+          let nearSupply = false;
+          for (const pk of pickups) {
+            if (isCyclePickup(pk.type) && Math.abs(pk.y - oy) < 76 && Math.abs(pk.x - ox) < 56) {
+              nearSupply = true;
+              break;
+            }
+          }
+          if (nearSupply) continue;
+
           const r = Math.random();
           const type = r < 0.56 ? 'tree' : (r < 0.83 ? 'rock' : 'log');
           obstacles.push({
             type,
             x: ox,
-            y: height + 65 + Math.random() * 35,
+            y: oy,
             scale: 0.86 + Math.random() * 0.28,
             radius: type === 'tree' ? 20 : (type === 'rock' ? 19 : 22),
             hit: false
@@ -2444,11 +2812,45 @@
         yetiMockedBider = false;
       }
 
+      function spawnAmriSaadia() {
+        const { minX, maxX } = getSlopeBounds();
+        const span = Math.max(80, maxX - minX - 72);
+        let ax = minX + 36 + Math.random() * span;
+        if (bider && Math.abs(ax - bider.x) < 90) {
+          ax = ax > width / 2 ? Math.max(minX + 36, ax - 110) : Math.min(maxX - 36, ax + 110);
+        }
+        const sxOffset = ax < width / 2 ? (110 + Math.random() * 90) : -(110 + Math.random() * 90);
+        const sx = Math.max(minX + 34, Math.min(maxX - 34, ax + sxOffset));
+
+        amriSaadia = {
+          state: 'chase',
+          amriX: ax,
+          amriY: height + 74,
+          amriVx: 0,
+          amriLean: 0,
+          amriPhase: Math.random() * Math.PI * 2,
+          amriWobble: 0,
+          saadiaX: sx,
+          saadiaY: -86,
+          saadiaVx: 0,
+          saadiaLean: 0,
+          crashX: ax,
+          crashY: height * 0.5,
+          crashTime: 0,
+          crashWobble: 0,
+          hitAmri: false,
+          hitSaadia: false,
+          hitCrash: false,
+          hitCooldown: 0,
+          dodgedAmri: false,
+          dodgedCrash: false
+        };
+      }
+
       /* ============================================================
          11. עדכון לוגיקה (Update)
          ============================================================ */
       function update(dt) {
-        // שלג עדין ברקע תמיד נע
         for (const s of snowflakes) {
           s.x += s.vx * dt;
           s.y += s.vy * dt * (gameState === 'playing' ? 1.1 : 0.65);
@@ -2456,7 +2858,6 @@
           if (s.x < -10) s.x = width + 10;
         }
 
-        // דעיכת רעידת מסך ופלאש גם במהלך סצנת טריפה
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
         if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
 
@@ -2465,7 +2866,6 @@
           return;
         }
 
-        // חלקיקים וטקסט צף
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -2475,12 +2875,11 @@
         }
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
           const ft = floatingTexts[i];
-          ft.y -= 42 * dt;
+          ft.y -= (ft.vy !== undefined ? ft.vy : 42) * dt;
           ft.life -= dt;
           if (ft.life <= 0) floatingTexts.splice(i, 1);
         }
 
-        // סצנת טריפה (chomped)
         if (gameState === 'chomped') {
           animTime += dt;
           chompTimer -= dt;
@@ -2524,36 +2923,12 @@
           if (comboTimer <= 0) combo = 0;
         }
 
-        // מהירות אפקטיבית
         const rhinoMangeina = selectedChar === 'rhino' && hasPower;
         const speedMult = (isNaked && !rhinoMangeina ? 0.55 : 1.0)
           * (speedBoostTimer > 0 ? 1.50 : 1.0)
           * (hasPower ? 1.08 : 1.0);
         const targetSpeed = BASE_FULL_SPEED * paceRatio * speedMult;
         speed += (targetSpeed - speed) * Math.min(1, dt * 4.2);
-
-        // מד רעב (יובל) או מים (נבו) — מותאם לקצב ההתחלתי כדי שיהיה הוגן
-        if (cfg.needType) {
-          const drainRate = cfg.needDrainPerSec * (0.58 + 0.42 * paceRatio);
-          const prevNeed = needLevel;
-          needLevel = Math.max(0, needLevel - drainRate * dt);
-          if (needWarnCooldown > 0) needWarnCooldown = Math.max(0, needWarnCooldown - dt);
-
-          if (prevNeed > 25 && needLevel <= 25 && needWarnCooldown <= 0) {
-            needWarnCooldown = 4.0;
-            addFloatingText(
-              riderX, riderY - 52,
-              cfg.needType === 'food' ? 'רעב! מצא חטיף! 🍟' : 'צמא! מצא מים! 💧',
-              '#dc2626', 17
-            );
-          } else if (prevNeed > 0 && needLevel <= 0) {
-            addFloatingText(
-              riderX, riderY - 56,
-              cfg.needType === 'food' ? 'הרובוט רעב וחשוף למפלצת!' : 'קצף מהפה! נבו צמא וחשוף!',
-              '#b91c1c', 17
-            );
-          }
-        }
 
         // קלט היגוי
         let steer = 0;
@@ -2607,7 +2982,7 @@
         distMeters += dm;
         score += dm * 1.6;
 
-        // עקבות שלג (מגלשיים כפולים ליובל ונבו, סנובורד לאשאי וקרנף)
+        // עקבות שלג
         if (airHeight <= 1) {
           trailPoints.push({
             x: riderX,
@@ -2637,7 +3012,7 @@
           if (trailPoints[i].y < -30 || trailPoints[i].alpha <= 0) trailPoints.splice(i, 1);
         }
 
-        // גלילת קווי מתאר ועצי צד (בנפרד לכל צד לריווח אחיד)
+        // גלילת קווי מתאר ועצי צד
         contourScroll = (contourScroll + speed * dt) % 180;
         let maxLeftY = height + 120;
         let maxRightY = height + 120;
@@ -2684,7 +3059,7 @@
           }
         }
 
-        // ספאונים לפי מרחק
+        // ספאונים כלליים לפי מרחק
         if (distMeters >= nextObstacleDist) {
           nextObstacleDist = distMeters + Math.max(12, 22 - paceRatio * 5.5) + Math.random() * 9;
           spawnObstacleCluster();
@@ -2708,19 +3083,6 @@
           nextSpecialDist = distMeters + 260 + Math.random() * 120;
           const bx = minX + 52 + Math.random() * Math.max(40, maxX - minX - 104);
           pickups.push({ type: 'boots', x: bx, y: height + 72, phase: 0 });
-        }
-        if (selectedChar === 'rhino' && !hasPower && distMeters >= nextSpecialDist) {
-          nextSpecialDist = distMeters + 90 + Math.random() * 45;
-          const bx = minX + 50 + Math.random() * Math.max(40, maxX - minX - 100);
-          pickups.push({ type: 'beer', x: bx, y: height + 72, phase: 0 });
-        }
-        if (cfg.needType && distMeters >= nextNeedDist) {
-          nextNeedDist = distMeters + 65 + Math.random() * 40;
-          const nx = minX + 48 + Math.random() * Math.max(40, maxX - minX - 96);
-          const pType = cfg.needType === 'food'
-            ? (Math.random() < 0.5 ? 'cheetos' : 'doritos')
-            : 'water';
-          pickups.push({ type: pType, x: nx, y: height + 72, phase: 0 });
         }
         if (!isNaked && distMeters >= nextRouletteDist && distMeters >= lastRouletteEndDist + 220) {
           nextRouletteDist = distMeters + 310 + Math.random() * 140;
@@ -2789,7 +3151,7 @@
           const pk = pickups[i];
           pk.y -= speed * dt;
           pk.phase += dt * 3.8;
-          const hitDist = pk.type === 'deer' ? 52 : 44;
+          const hitDist = pk.type === 'deer' ? 52 : (isCyclePickup(pk.type) ? 48 : 44);
           if (Math.hypot(riderX - pk.x, riderY - pk.y) < hitDist) {
             if (pk.type === 'deer') {
               speedBoostTimer = 10.0;
@@ -2813,32 +3175,50 @@
               SFX.powerUp();
               spawnBurst(pk.x, pk.y, '#fde047', 20, 1.0);
               addFloatingText(riderX, riderY - 50, 'מגפי סופרמאטיק מוזהבים!', '#d97706', 18);
-            } else if (pk.type === 'beer') {
-              beerCount++;
-              score += 40;
-              spawnBurst(pk.x, pk.y, '#facc15', 12, 0.8);
-              if (beerCount >= 3) {
-                beerCount = 0;
-                hasPower = true;
-                SFX.powerUp();
-                addFloatingText(riderX, riderY - 52, 'מצב מנג׳יינה הופעל! ✨', '#d97706', 19);
-                showToast('הקרנף במצב מנג׳יינה — מוכן לבעוט במפלצת השלג!');
+            } else if (isCyclePickup(pk.type)) {
+              const burstColor = pk.type === 'beer'
+                ? '#facc15'
+                : (pk.type === 'cheetos' ? '#ef4444' : (pk.type === 'doritos' ? '#22c55e' : '#38bdf8'));
+              spawnBurst(pk.x, pk.y, burstColor, 14, 0.88);
+
+              if (!hasPower) {
+                cycleCollected++;
+                beerCount = Math.min(cfg.cycleTarget, cycleCollected);
+                needLevel = Math.min(100, (cycleCollected / cfg.cycleTarget) * 100);
+                score += pk.type === 'beer' ? 40 : 35;
+
+                if (cycleCollected >= cfg.cycleTarget) {
+                  hasPower = true;
+                  SFX.powerUp();
+                  spawnBurst(riderX, riderY - 10, '#fde047', 18, 1.0);
+                  if (selectedChar === 'rhino') {
+                    addFloatingText(riderX, riderY - 52, 'מצב מנג׳יינה הופעל! (3/3) ✨', '#d97706', 19);
+                    showToast('אספת 3 בירות! הקרנף במצב מנג׳יינה — מוכן למפלצת!');
+                  } else if (selectedChar === 'yuval') {
+                    addFloatingText(riderX, riderY - 52, 'יובל שבע ומוגן! (3/3) 🤖✨', '#0284c7', 19);
+                    showToast('אספת 3 חטיפים! יובל מוכן לבעוט במפלצת השלג (×2)!');
+                  } else if (selectedChar === 'nevo') {
+                    addFloatingText(riderX, riderY - 52, 'נבו רווי ומוגן! (3/3) 💧✨', '#0d9488', 19);
+                    showToast('אספת 3 כוסות מים! נבו מוכן לבעוט במפלצת השלג (×4)!');
+                  }
+                } else {
+                  SFX.pickup();
+                  if (pk.type === 'beer') {
+                    addFloatingText(riderX, riderY - 44, `בירה ${cycleCollected}/3! 🍺`, '#b45309', 18);
+                  } else if (pk.type === 'cheetos') {
+                    addFloatingText(riderX, riderY - 44, `צ׳יטוס ${cycleCollected}/3! 🍟`, '#dc2626', 18);
+                  } else if (pk.type === 'doritos') {
+                    addFloatingText(riderX, riderY - 44, `דוריטוס ${cycleCollected}/3! 🍟`, '#16a34a', 18);
+                  } else if (pk.type === 'water') {
+                    addFloatingText(riderX, riderY - 44, `מים ${cycleCollected}/3! 💧`, '#0284c7', 18);
+                  }
+                }
               } else {
+                // בונוס קטן אם תפסו חפץ עודף (#4/#5) שכבר היה על המסך אחרי השלמת 3/3
+                score += 60;
                 SFX.pickup();
-                addFloatingText(riderX, riderY - 42, `בירה ${beerCount}/3! 🍺`, '#b45309', 17);
+                addFloatingText(riderX, riderY - 42, '+60 בונוס!', '#d97706', 16);
               }
-            } else if (pk.type === 'cheetos' || pk.type === 'doritos') {
-              needLevel = Math.min(100, needLevel + 60);
-              score += 35;
-              SFX.pickup();
-              spawnBurst(pk.x, pk.y, pk.type === 'cheetos' ? '#ef4444' : '#22c55e', 14, 0.8);
-              addFloatingText(riderX, riderY - 42, pk.type === 'cheetos' ? 'צ׳יטוס! +שובע' : 'דוריטוס! +שובע', pk.type === 'cheetos' ? '#dc2626' : '#16a34a', 17);
-            } else if (pk.type === 'water') {
-              needLevel = Math.min(100, needLevel + 60);
-              score += 35;
-              SFX.pickup();
-              spawnBurst(pk.x, pk.y, '#38bdf8', 14, 0.8);
-              addFloatingText(riderX, riderY - 42, 'מים צוננים! +רווי', '#0284c7', 17);
             } else if (pk.type === 'clothes') {
               isNaked = false;
               clothesRespawnTimer = 0;
@@ -2848,11 +3228,13 @@
               SFX.clothes();
               spawnBurst(riderX, riderY, '#38bdf8', 18, 0.9);
               addFloatingText(riderX, riderY - 50, 'התלבשת! חזרה לקצב! 🧥', '#0284c7', 18);
-              // ניקוי חבילות בגדים נוספות שנותרו
+              pickups.splice(i, 1);
               for (let j = pickups.length - 1; j >= 0; j--) {
-                if (j !== i && pickups[j].type === 'clothes') pickups.splice(j, 1);
+                if (pickups[j].type === 'clothes') {
+                  pickups.splice(j, 1);
+                  if (j < i) i--;
+                }
               }
-              pickups.splice(Math.min(i, pickups.length - 1), 1);
               continue;
             } else if (pk.type === 'roulette') {
               pickups.splice(i, 1);
@@ -2871,7 +3253,7 @@
         }
 
         // ============================================================
-        // בידר הטבעוני (איטי, עייף, מתמרן בין המכשולים!)
+        // בידר הטבעוני
         // ============================================================
         if (!bider) {
           biderTimer -= dt;
@@ -2880,10 +3262,8 @@
           }
         } else {
           bider.phase += dt * 1.9;
-          // מתקדם במעלה המסך לאט יותר מהעצים (0.56×), כי הוא גולש לאט באותו כיוון שלנו
           bider.y -= speed * 0.56 * dt;
 
-          // תנועת סללום איטית + התחמקות עדינה ממכשולים
           let desiredVx = Math.sin(bider.phase) * 48;
           for (const o of obstacles) {
             const dy = o.y - bider.y;
@@ -2899,7 +3279,6 @@
           if (bider.x > maxX - 26) { bider.x = maxX - 26; bider.vx = -Math.abs(bider.vx) * 0.5; }
           bider.lean += ((bider.vx / 110) - bider.lean) * Math.min(1, dt * 6);
 
-          // חלקיקי עייפות zZz ומשפטים טבעוניים
           bider.zzzTimer -= dt;
           if (bider.zzzTimer <= 0) {
             bider.zzzTimer = 0.95;
@@ -2921,7 +3300,6 @@
           }
           if (bider.quoteShow > 0) bider.quoteShow = Math.max(0, bider.quoteShow - dt);
 
-          // קפיצה מעל בידר או התנגשות בו
           const bd = Math.hypot(riderX - bider.x, riderY - bider.y);
           if (!bider.dodged && airHeight >= 22 && bd < 44) {
             bider.dodged = true;
@@ -2946,7 +3324,6 @@
             addFloatingText(riderX, riderY - 50, 'נתקעת בבידר הטבעוני! -❤️', '#3f6212', 18);
           }
 
-          // בידר נעלם מאחוריכם ← עוד 10–15 שניות עד הבידר הבא!
           if (bider.y < -110) {
             bider = null;
             biderTimer = BIDER_RESPAWN_MIN + Math.random() * (BIDER_RESPAWN_MAX - BIDER_RESPAWN_MIN);
@@ -2954,19 +3331,243 @@
         }
 
         // ============================================================
-        // מפלצת השלג (Yeti) — מרדף, בעיטה מוזהבת ואפקט בטיחות
+        // תקרית אמרי הזב"מ + סעדיה ← התרסקות
+        // ============================================================
+        if (!amriSaadia) {
+          amriSaadiaTimer -= dt;
+          if (amriSaadiaTimer <= 0) {
+            spawnAmriSaadia();
+          }
+        } else {
+          const inc = amriSaadia;
+          if (inc.hitCooldown > 0) inc.hitCooldown = Math.max(0, inc.hitCooldown - dt);
+          if (inc.amriWobble > 0) inc.amriWobble = Math.max(0, inc.amriWobble - dt);
+          if (inc.crashWobble > 0) inc.crashWobble = Math.max(0, inc.crashWobble - dt);
+
+          if (inc.state === 'chase') {
+            inc.amriPhase += dt * 1.75;
+            inc.amriY -= speed * 0.56 * dt;
+            let amriDesiredVx = Math.sin(inc.amriPhase) * 44;
+            for (const o of obstacles) {
+              const dy = o.y - inc.amriY;
+              const dx = o.x - inc.amriX;
+              if (Math.abs(dy) < 84 && Math.abs(dx) < 52) {
+                amriDesiredVx = dx >= 0 ? -90 : 90;
+                break;
+              }
+            }
+            inc.amriVx += (amriDesiredVx - inc.amriVx) * Math.min(1, dt * 4.0);
+            inc.amriX += inc.amriVx * dt;
+            if (inc.amriX < minX + 28) { inc.amriX = minX + 28; inc.amriVx = Math.abs(inc.amriVx) * 0.5; }
+            if (inc.amriX > maxX - 28) { inc.amriX = maxX - 28; inc.amriVx = -Math.abs(inc.amriVx) * 0.5; }
+            inc.amriLean += ((inc.amriVx / 110) - inc.amriLean) * Math.min(1, dt * 6);
+
+            const baseSaadiaVy = Math.max(speed * 0.52 + 48, (44 + yetiWave * 7) * (1.7 + 0.4 * paceRatio));
+            const saadiaVy = inc.amriY < height * 0.44 ? baseSaadiaVy + 115 : baseSaadiaVy;
+            inc.saadiaY += saadiaVy * dt;
+
+            const dxToAmri = inc.amriX - inc.saadiaX;
+            const dyGap = Math.max(12, inc.amriY - inc.saadiaY);
+            const closingVy = saadiaVy + speed * 0.56;
+            const neededVx = (Math.abs(dxToAmri) / Math.max(0.22, dyGap / closingVy));
+            const saadiaMaxVx = Math.min(390, Math.max(205, (175 + yetiWave * 18) * (0.78 + 0.32 * paceRatio), neededVx));
+            const desiredSaadiaVx = Math.sign(dxToAmri) * Math.min(Math.abs(dxToAmri) * 5.2, saadiaMaxVx);
+            inc.saadiaVx += (desiredSaadiaVx - inc.saadiaVx) * Math.min(1, dt * 8.5);
+            inc.saadiaX += inc.saadiaVx * dt;
+            if (inc.saadiaX < minX + 22) inc.saadiaX = minX + 22;
+            if (inc.saadiaX > maxX - 22) inc.saadiaX = maxX - 22;
+            inc.saadiaLean += ((inc.saadiaVx / 260) - inc.saadiaLean) * Math.min(1, dt * 10);
+
+            if (inc.saadiaY > -30 && Math.random() < 0.72) {
+              particles.push({
+                x: inc.saadiaX + (Math.random() - 0.5) * 18,
+                y: inc.saadiaY - 22,
+                vx: (Math.random() - 0.5) * 40,
+                vy: -85 - Math.random() * 65,
+                r: 2.5 + Math.random() * 3.2,
+                color: Math.random() < 0.45 ? '#fecaca' : '#ffffff',
+                life: 0.28,
+                maxLife: 0.28
+              });
+            }
+
+            const dAmri = Math.hypot(riderX - inc.amriX, riderY - inc.amriY);
+            if (!inc.dodgedAmri && airHeight >= 22 && dAmri < 44) {
+              inc.dodgedAmri = true;
+              score += 70;
+              SFX.biderDodge();
+              addFloatingText(riderX, riderY - 46, 'דילגת מעל אמרי הזב"מ! +70', '#7e22ce', 16);
+            } else if (!inc.hitAmri && inc.hitCooldown <= 0 && airHeight < 22 && dAmri < 34) {
+              inc.hitAmri = true;
+              inc.hitCooldown = 0.35;
+              inc.amriWobble = 0.45;
+              lives--;
+              invulnTimer = Math.max(invulnTimer, 0.9);
+              combo = 0;
+              shakeTime = 0.28;
+              shakeMag = 8;
+              spawnBurst(inc.amriX, inc.amriY, '#c084fc', 16, 0.85);
+              SFX.hit();
+              if (lives <= 0) {
+                gameOverCause = 'amri';
+                finishGameOver('amri');
+                return;
+              }
+              addFloatingText(riderX, riderY - 50, 'נתקעת באמרי הזב"מ! -❤️', '#7e22ce', 18);
+            }
+
+            const dSaadia = Math.hypot(riderX - inc.saadiaX, riderY - inc.saadiaY);
+            if (!inc.hitSaadia && inc.hitCooldown <= 0 && airHeight < 22 && dSaadia < 34) {
+              inc.hitSaadia = true;
+              inc.hitCooldown = 0.35;
+              lives--;
+              invulnTimer = Math.max(invulnTimer, 0.9);
+              combo = 0;
+              shakeTime = 0.32;
+              shakeMag = 9.5;
+              spawnBurst(inc.saadiaX, inc.saadiaY, '#ef4444', 18, 0.95);
+              SFX.hit();
+              if (lives <= 0) {
+                gameOverCause = 'saadia';
+                finishGameOver('saadia');
+                return;
+              }
+              addFloatingText(riderX, riderY - 52, 'סעדיה דרס אותך! -❤️', '#dc2626', 19);
+            }
+
+            const pairDist = Math.hypot(inc.saadiaX - inc.amriX, inc.saadiaY - inc.amriY);
+            if (pairDist < 40 || (inc.saadiaY >= inc.amriY - 14 && Math.abs(inc.saadiaX - inc.amriX) < 58)) {
+              inc.state = 'crashed';
+              inc.crashX = (inc.amriX + inc.saadiaX) * 0.5;
+              inc.crashY = (inc.amriY + inc.saadiaY) * 0.5;
+              inc.crashTime = 0;
+              inc.crashWobble = 0.55;
+              inc.hitCrash = false;
+              inc.dodgedCrash = false;
+              inc.hitCooldown = Math.max(inc.hitCooldown, 0.35);
+              shakeTime = Math.max(shakeTime, 0.35);
+              shakeMag = Math.max(shakeMag, 9);
+              SFX.crash();
+              spawnBurst(inc.crashX, inc.crashY, '#ffffff', 24, 1.15);
+              spawnBurst(inc.crashX, inc.crashY, '#c084fc', 10, 0.9);
+              spawnBurst(inc.crashX, inc.crashY, '#ef4444', 10, 0.9);
+              addFloatingText(inc.crashX, inc.crashY - 54, 'בווום! אמרי וסעדיה התרסקו! 💥', '#b91c1c', 18);
+            } else if (inc.amriY < -140 && inc.saadiaY > height + 140) {
+              amriSaadia = null;
+              amriSaadiaTimer = AMRI_SAADIA_RESPAWN_MIN + Math.random() * (AMRI_SAADIA_RESPAWN_MAX - AMRI_SAADIA_RESPAWN_MIN);
+            }
+          } else if (inc.state === 'crashed') {
+            inc.crashTime += dt;
+            inc.crashY -= speed * dt;
+
+            const dCrash = Math.hypot(riderX - inc.crashX, riderY - inc.crashY);
+            if (!inc.dodgedCrash && airHeight >= 22 && dCrash < 50) {
+              inc.dodgedCrash = true;
+              score += 120;
+              SFX.biderDodge();
+              spawnBurst(inc.crashX, inc.crashY - 12, '#fde047', 12, 0.75);
+              addFloatingText(riderX, riderY - 48, 'קפיצה מעל ההתרסקות! +120 💥', '#d97706', 17);
+            } else if (!inc.hitCrash && inc.hitCooldown <= 0 && airHeight < 22 && dCrash < 42) {
+              inc.hitCrash = true;
+              inc.hitCooldown = 0.4;
+              inc.crashWobble = 0.45;
+              lives--;
+              invulnTimer = Math.max(invulnTimer, 0.9);
+              combo = 0;
+              shakeTime = 0.34;
+              shakeMag = 10;
+              spawnBurst(inc.crashX, inc.crashY, '#fb923c', 20, 0.95);
+              SFX.crash();
+              if (lives <= 0) {
+                gameOverCause = 'amri_saadia_crash';
+                finishGameOver('amri_saadia_crash');
+                return;
+              }
+              addFloatingText(riderX, riderY - 52, 'נתקעת בהתרסקות של אמרי וסעדיה! -❤️', '#b91c1c', 17);
+            }
+
+            if (inc.crashY < -130) {
+              amriSaadia = null;
+              amriSaadiaTimer = AMRI_SAADIA_RESPAWN_MIN + Math.random() * (AMRI_SAADIA_RESPAWN_MAX - AMRI_SAADIA_RESPAWN_MIN);
+            }
+          }
+        }
+
+        // ============================================================
+        // מפלצת השלג (Yeti) — מסונכרנת עם 5 החפצים לקרנף, יובל ונבו!
         // ============================================================
         if (yetiState === 'idle') {
-          yetiNextTimer -= dt;
-          if (yetiNextTimer <= 0) {
-            yetiState = 'chasing';
-            yetiX = riderX + (Math.random() > 0.5 ? 70 : -70);
-            yetiY = -110;
-            yetiVx = 0;
-            yetiVy = 0;
-            yetiRot = 0;
-            yetiStepPhase = 0;
-            SFX.yetiWarn();
+          if (hasSupplyCycle(selectedChar)) {
+            if (!hasPower) {
+              if (cycleSpawned < cfg.cycleMaxSpawn) {
+                cycleSpawnTimer -= dt;
+                // מוודא שהחפץ הקודם כבר התקדם על המסך כדי שלעולם לא יהיו חפצים צפופים מדי או לא נראים
+                let lowerSupplyWaiting = false;
+                for (const pk of pickups) {
+                  if (isCyclePickup(pk.type) && pk.y > height * 0.54) {
+                    lowerSupplyWaiting = true;
+                    break;
+                  }
+                }
+                if (cycleSpawnTimer <= 0 && !lowerSupplyWaiting) {
+                  spawnCyclePickup();
+                  cycleSpawnTimer = Math.max(1.75, 2.35 - paceRatio * 0.45);
+                }
+              } else {
+                // כל 5 החפצים כבר הופיעו — מחכים שגם האחרון יעבור את השחקן לפני שהמפלצת תיכנס!
+                let approachingSupply = false;
+                for (const pk of pickups) {
+                  if (isCyclePickup(pk.type) && pk.y > riderY - 36) {
+                    approachingSupply = true;
+                    break;
+                  }
+                }
+                if (!approachingSupply && cycleReadyYetiTimer < 0) {
+                  cycleReadyYetiTimer = 2.0;
+                  if (!cycleMissedAnnounced) {
+                    cycleMissedAnnounced = true;
+                    addFloatingText(
+                      riderX, riderY - 56,
+                      `אספת ${Math.min(3, cycleCollected)}/3 מתוך 5 — המפלצת מתקרבת! ⚠️`,
+                      '#dc2626', 17
+                    );
+                  }
+                }
+              }
+            } else {
+              // אספת 3 מתוך 5 — מוכן לבעיטה! המפלצת תיכנס אחרי הפסקה קצרה
+              if (cycleReadyYetiTimer < 0) {
+                cycleReadyYetiTimer = 2.6;
+              }
+            }
+
+            if (cycleReadyYetiTimer >= 0) {
+              cycleReadyYetiTimer -= dt;
+              if (cycleReadyYetiTimer <= 0) {
+                cycleReadyYetiTimer = -1;
+                yetiState = 'chasing';
+                yetiX = riderX + (Math.random() > 0.5 ? 70 : -70);
+                yetiY = -110;
+                yetiVx = 0;
+                yetiVy = 0;
+                yetiRot = 0;
+                yetiStepPhase = 0;
+                SFX.yetiWarn();
+              }
+            }
+          } else {
+            // אשאי: תזמון מקורי ללא שינוי
+            yetiNextTimer -= dt;
+            if (yetiNextTimer <= 0) {
+              yetiState = 'chasing';
+              yetiX = riderX + (Math.random() > 0.5 ? 70 : -70);
+              yetiY = -110;
+              yetiVx = 0;
+              yetiVy = 0;
+              yetiRot = 0;
+              yetiStepPhase = 0;
+              SFX.yetiWarn();
+            }
           }
         } else if (yetiState === 'chasing') {
           yetiStepPhase += dt * (8.5 + paceRatio * 2.5);
@@ -2977,28 +3578,28 @@
           yetiY += closeRate * dt;
           if (yetiY < -105) yetiY = -105;
 
-          // בדיחה קטנה אם המפלצת חולפת ליד בידר
           if (bider && !yetiMockedBider && Math.hypot(yetiX - bider.x, yetiY - bider.y) < 70) {
             yetiMockedBider = true;
             addFloatingText(bider.x, bider.y - 54, 'איכס, טבעוני... ממשיך הלאה!', '#475569', 14);
           }
 
-          // מניעת תקיעת מפלצת מחוץ למסך
           if (yetiY > height + 140) {
             yetiState = 'idle';
-            yetiNextTimer = 18 + Math.random() * 8;
+            yetiWave++;
+            if (hasSupplyCycle(selectedChar)) {
+              resetSupplyCycle(true);
+            } else {
+              yetiNextTimer = 18 + Math.random() * 8;
+            }
           } else {
             const distToYeti = Math.hypot(riderX - yetiX, riderY - (yetiY + 18));
             if (distToYeti < 54 && airHeight < 28) {
               if (isPlayerYetiProtected()) {
-                // בעיטה מוזהבת!
                 const kickPts = cfg.yetiKickPoints;
                 score += kickPts;
-                if (selectedChar === 'rider' || selectedChar === 'rhino') {
-                  hasPower = false;
-                } else {
-                  needLevel = Math.max(0, needLevel - 10);
-                }
+                hasPower = false;
+                beerCount = 0;
+                needLevel = 0;
                 yetiState = 'kicked';
                 yetiVx = (yetiX >= riderX ? 1 : -1) * 520;
                 yetiVy = -580;
@@ -3019,7 +3620,6 @@
                       : `נבו אגדי! ×4 (+${kickPts})`));
                 addFloatingText(riderX, riderY - 56, label, '#d97706', 21);
               } else {
-                // המפלצת תופסת את השחקן!
                 SFX.chomp();
                 hitStopTimer = 0.08;
                 chompTimer = 1.05;
@@ -3042,7 +3642,11 @@
           if (yetiY < -240 || yetiX < -240 || yetiX > width + 240) {
             yetiState = 'idle';
             yetiWave++;
-            yetiNextTimer = 24 + Math.random() * 10;
+            if (hasSupplyCycle(selectedChar)) {
+              resetSupplyCycle(true);
+            } else {
+              yetiNextTimer = 24 + Math.random() * 10;
+            }
           }
         }
 
@@ -3059,7 +3663,6 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, width, height);
 
-        // קווי גובה עדינים במדרון
         ctx.strokeStyle = 'rgba(130, 164, 194, 0.22)';
         ctx.lineWidth = 2;
         for (let y = -180 + (180 - contourScroll); y < height + 180; y += 180) {
@@ -3229,6 +3832,7 @@
         ctx.save();
         ctx.translate(pk.x, pk.y);
         const bob = Math.sin(pk.phase) * 4;
+        const suffix = pk.cycleIdx ? ` ${pk.cycleIdx}/${pk.cycleMax || 5}` : '';
 
         if (pk.type === 'deer') {
           const glowR = 44 + Math.sin(pk.phase * 1.4) * 5;
@@ -3286,41 +3890,55 @@
           ctx.fillText('מגפי סופרמאטיק', 0, -28);
         } else if (pk.type === 'beer') {
           ctx.translate(0, bob);
-          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
-          halo.addColorStop(0, 'rgba(253, 224, 71, 0.65)'); halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
-          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
-          // כוס בירה עם קצף
+          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+          halo.addColorStop(0, 'rgba(253, 224, 71, 0.72)'); halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-11, -12, 22, 26, 4); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.roundRect(11, -6, 7, 13, 3); ctx.stroke();
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.ellipse(-5, -13, 6, 5, 0, 0, Math.PI * 2); ctx.ellipse(4, -14, 7, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.font = "900 12px 'Heebo', sans-serif"; ctx.textAlign = 'center'; ctx.fillStyle = '#78350f';
-          ctx.fillText('בירה!', 0, -27);
+          ctx.font = "900 12px 'Heebo', sans-serif"; ctx.textAlign = 'center';
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeText(`בירה${suffix}`, 0, -27);
+          ctx.fillStyle = '#78350f';
+          ctx.fillText(`בירה${suffix}`, 0, -27);
         } else if (pk.type === 'cheetos' || pk.type === 'doritos') {
           ctx.translate(0, bob);
           const isCheetos = pk.type === 'cheetos';
+          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+          halo.addColorStop(0, isCheetos ? 'rgba(248, 113, 113, 0.55)' : 'rgba(74, 222, 128, 0.55)');
+          halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+
           ctx.fillStyle = isCheetos ? '#dc2626' : '#16a34a';
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-14, -17, 28, 34, 6); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#fef08a';
           ctx.beginPath(); ctx.arc(0, -1, 8, 0, Math.PI * 2); ctx.fill();
+          const lbl = `${isCheetos ? 'צ׳יטוס' : 'דוריטוס'}${suffix}`;
           ctx.font = "900 11.5px 'Heebo', sans-serif"; ctx.textAlign = 'center';
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeText(lbl, 0, -25);
           ctx.fillStyle = isCheetos ? '#991b1b' : '#166534';
-          ctx.fillText(isCheetos ? 'צ׳יטוס!' : 'דוריטוס!', 0, -24);
+          ctx.fillText(lbl, 0, -25);
         } else if (pk.type === 'water') {
           ctx.translate(0, bob);
-          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
-          halo.addColorStop(0, 'rgba(56, 189, 248, 0.55)'); halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
-          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 29);
+          halo.addColorStop(0, 'rgba(56, 189, 248, 0.62)'); halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 29, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(224, 242, 254, 0.9)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(11, -14); ctx.lineTo(8, 14); ctx.lineTo(-8, 14); ctx.closePath();
           ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#38bdf8';
           ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.lineTo(7, 12); ctx.lineTo(-7, 12); ctx.closePath(); ctx.fill();
-          ctx.font = "900 12px 'Heebo', sans-serif"; ctx.textAlign = 'center'; ctx.fillStyle = '#0369a1';
-          ctx.fillText('מים!', 0, -22);
+          const lbl = `מים${suffix}`;
+          ctx.font = "900 12px 'Heebo', sans-serif"; ctx.textAlign = 'center';
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.strokeText(lbl, 0, -23);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillText(lbl, 0, -23);
         } else if (pk.type === 'clothes') {
           ctx.translate(0, bob);
           const halo = ctx.createRadialGradient(0, 0, 5, 0, 0, 32);
@@ -3352,9 +3970,7 @@
         ctx.restore();
       }
 
-      /* ציור מגלשי סקי + מגפי סקי + מקלות סקי חדים (משותף ליובל הרובוט ולנבו השרקרק!) */
       function drawSkis(c) {
-        // מקלות סקי מיושרים
         c.strokeStyle = '#334155';
         c.lineWidth = 2.6;
         c.lineCap = 'round';
@@ -3368,7 +3984,6 @@
         c.arc(26, 11, 3.2, 0, Math.PI * 2);
         c.fill();
 
-        // זוג מגלשי סקי תכולים חדים עם קו מתאר כהה ופס לבן
         [-10, 10].forEach((sx) => {
           c.fillStyle = '#38bdf8';
           c.strokeStyle = '#0f172a';
@@ -3381,7 +3996,6 @@
           c.fillStyle = '#ffffff';
           c.fillRect(sx - 1.1, -6, 2.2, 24);
 
-          // מגף סקי אפור-כהה ברור על השלג
           c.fillStyle = '#334155';
           c.strokeStyle = '#0f172a';
           c.lineWidth = 1.6;
@@ -3397,32 +4011,27 @@
         ctx.save();
         ctx.translate(bider.x, bider.y);
 
-        // צל על השלג
         ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
         ctx.beginPath(); ctx.ellipse(0, 14, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.rotate(bider.lean * 0.25);
 
-        // סנובורד ירוק-זית
         ctx.fillStyle = '#365314';
         ctx.strokeStyle = '#a3e635';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(-22, 4, 44, 11, 5.5); ctx.fill(); ctx.stroke();
 
-        // גוף כפוף מעט מעייפות
         ctx.fillStyle = '#65a30d';
         ctx.strokeStyle = '#365314';
         ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.roundRect(-13, -18, 26, 21, 8); ctx.fill(); ctx.stroke();
 
-        // ידיים שמוטות
         ctx.strokeStyle = '#4d7c0f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(-11, -12); ctx.lineTo(-19, 0);
         ctx.moveTo(11, -12);  ctx.lineTo(19, 0);
         ctx.stroke();
 
-        // ראש בידר
         ctx.save();
         ctx.translate(0, -30);
         drawBiderHead(ctx, 16, false, false, faceSlots.bider);
@@ -3430,7 +4039,6 @@
 
         ctx.restore();
 
-        // תווית ברורה מעל הראש + משפט עייפות מזדמן
         ctx.save();
         ctx.font = "900 11.5px 'Heebo', sans-serif";
         ctx.textAlign = 'center';
@@ -3455,6 +4063,165 @@
         ctx.restore();
       }
 
+      function drawAmriSaadia(layer) {
+        if (!amriSaadia) return;
+        const inc = amriSaadia;
+
+        if (inc.state === 'chase') {
+          const amriInLayer = layer === 'behind' ? (inc.amriY < riderY) : (inc.amriY >= riderY);
+          if (amriInLayer) {
+            ctx.save();
+            const wobbleX = inc.amriWobble > 0 ? Math.sin(animTime * 45) * 4 : 0;
+            ctx.translate(inc.amriX + wobbleX, inc.amriY);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.beginPath(); ctx.ellipse(0, 14, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.rotate(inc.amriLean * 0.25);
+
+            ctx.fillStyle = '#3b0764'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-22, 4, 44, 11, 5.5); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#7e22ce'; ctx.strokeStyle = '#581c87'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.roundRect(-13, -18, 26, 21, 8); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#6b21a8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(-19, -1); ctx.moveTo(11, -12); ctx.lineTo(19, -1); ctx.stroke();
+
+            ctx.save(); ctx.translate(0, -30);
+            drawAmriHead(ctx, 16, inc.amriWobble > 0, false, faceSlots.amri);
+            ctx.restore();
+            ctx.restore();
+
+            ctx.save();
+            ctx.font = "900 11.5px 'Heebo', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            ctx.strokeText('אמרי הזב"מ', inc.amriX, inc.amriY - 58);
+            ctx.fillStyle = '#6b21a8';
+            ctx.fillText('אמרי הזב"מ', inc.amriX, inc.amriY - 58);
+            ctx.restore();
+          }
+
+          const saadiaInLayer = layer === 'behind' ? (inc.saadiaY < riderY) : (inc.saadiaY >= riderY);
+          if (saadiaInLayer) {
+            ctx.save();
+            ctx.translate(inc.saadiaX, inc.saadiaY);
+
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.52)';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            [-14, 0, 14].forEach((ox, idx) => {
+              const len = 22 + ((animTime * 120 + idx * 11) % 18);
+              ctx.beginPath();
+              ctx.moveTo(ox, -26);
+              ctx.lineTo(ox - inc.saadiaLean * 12, -26 - len);
+              ctx.stroke();
+            });
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.beginPath(); ctx.ellipse(0, 14, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.rotate(inc.saadiaLean * 0.34);
+
+            ctx.fillStyle = '#111827'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.roundRect(-23, 4, 46, 11.5, 5.5); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.roundRect(-14, -20, 28, 22, 8); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, 0); ctx.stroke();
+            ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-12, -14); ctx.lineTo(-22, -3); ctx.moveTo(12, -14); ctx.lineTo(22, -3); ctx.stroke();
+
+            ctx.save(); ctx.translate(0, -32);
+            drawSaadiaHead(ctx, 17, false, false, faceSlots.saadia);
+            ctx.restore();
+            ctx.restore();
+
+            ctx.save();
+            ctx.font = "900 12px 'Heebo', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            ctx.strokeText('סעדיה 💨', inc.saadiaX, inc.saadiaY - 62);
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillText('סעדיה 💨', inc.saadiaX, inc.saadiaY - 62);
+            ctx.restore();
+          }
+
+          if (layer === 'front' && inc.saadiaY < 26) {
+            ctx.save();
+            const warnX = Math.max(70, Math.min(width - 70, inc.saadiaX));
+            const pulse = 0.8 + Math.sin(animTime * 16) * 0.2;
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(warnX - 58, 12, 116, 24, 999);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = "900 11.5px 'Heebo', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⚠️ סעדיה טס מלמעלה!', warnX, 24);
+            ctx.restore();
+          }
+        } else if (inc.state === 'crashed') {
+          const crashInLayer = layer === 'behind' ? (inc.crashY < riderY) : (inc.crashY >= riderY);
+          if (crashInLayer) {
+            ctx.save();
+            const wob = inc.crashWobble > 0 ? Math.sin(animTime * 48) * 4.5 : 0;
+            ctx.translate(inc.crashX + wob, inc.crashY);
+
+            if (inc.crashTime < 0.7) {
+              const p = 1 - inc.crashTime / 0.7;
+              ctx.strokeStyle = `rgba(239, 68, 68, ${p * 0.85})`;
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.arc(0, 0, 28 + (1 - p) * 34, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+            ctx.beginPath(); ctx.ellipse(0, 18, 48, 18, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.save(); ctx.translate(-22, -6); ctx.rotate(-0.62);
+            ctx.fillStyle = '#3b0764'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-24, -5, 48, 10, 5); ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            ctx.save(); ctx.translate(22, -8); ctx.rotate(0.58);
+            ctx.fillStyle = '#111827'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-24, -5, 48, 10, 5); ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(0, 8, 44, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.ellipse(-18, 10, 18, 12, 0, 0, Math.PI * 2); ctx.ellipse(18, 11, 20, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.save(); ctx.translate(-16, -12); ctx.rotate(-0.22);
+            drawAmriHead(ctx, 14, true, false, faceSlots.amri);
+            ctx.restore();
+
+            ctx.save(); ctx.translate(16, -10); ctx.rotate(0.24);
+            drawSaadiaHead(ctx, 14, true, false, faceSlots.saadia);
+            ctx.restore();
+
+            ctx.restore();
+
+            ctx.save();
+            ctx.font = "900 11.5px 'Heebo', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+            ctx.strokeText('התרסקות! אמרי + סעדיה 💥', inc.crashX, inc.crashY - 48);
+            ctx.fillStyle = '#991b1b';
+            ctx.fillText('התרסקות! אמרי + סעדיה 💥', inc.crashX, inc.crashY - 48);
+            ctx.restore();
+          }
+        }
+      }
+
       function drawPlayer() {
         if (gameState === 'chomped') return;
         if (invulnTimer > 0 && Math.floor(invulnTimer * 14) % 2 === 0) return;
@@ -3467,7 +4234,6 @@
         const jitterX = nakedVisual && gameState === 'playing' ? (Math.random() - 0.5) * 2.8 : 0;
         ctx.translate(riderX + jitterX, riderY);
 
-        // צל על השלג
         const sh = Math.max(0.45, 1 - airHeight / 180);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
         ctx.beginPath();
@@ -3476,7 +4242,6 @@
 
         ctx.translate(0, -airHeight);
 
-        // הילה מוזהבת במצב סופרמאטיק / מנג׳יינה
         if (hasPower) {
           const hr = 42 + Math.sin(animTime * 9) * 5;
           const aura = ctx.createRadialGradient(0, -14, 8, 0, -14, hr);
@@ -3488,11 +4253,9 @@
 
         ctx.rotate(riderLean * 0.34 + airSpin);
 
-        // כלי גלישה
         if (cfg.vehicle === 'skis') {
           drawSkis(ctx);
         } else {
-          // סנובורד לאשאי והקרנף
           ctx.fillStyle = '#0f172a';
           ctx.strokeStyle = speedBoostTimer > 0 ? '#fb923c' : cfg.boardColor;
           ctx.lineWidth = 2.5;
@@ -3500,7 +4263,6 @@
           ctx.roundRect(-24, 4, 48, 12, 6);
           ctx.fill(); ctx.stroke();
 
-          // מגפי סנובורד
           [-10, 10].forEach((bx) => {
             if (selectedChar === 'rider' && hasPower) {
               ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12';
@@ -3515,9 +4277,7 @@
           });
         }
 
-        // גוף הדמות
         if (rhinoMangeina) {
-          // מצב מנג׳יינה של הקרנף — דמות חלקה ומופשטת לחלוטין בסגנון בובת עץ תמימה ללא כל פרט אנטומי
           ctx.fillStyle = '#f3d2b3';
           ctx.strokeStyle = '#d97706';
           ctx.lineWidth = 1.8;
@@ -3529,7 +4289,6 @@
           ctx.moveTo(12, -18);  ctx.lineTo(22, -6);
           ctx.stroke();
         } else if (nakedVisual) {
-          // בוקסר תכלת עם נקודות אדומות אחרי הפסד ברולטה
           const skinCold = '#ecc2c2';
           ctx.fillStyle = skinCold;
           ctx.beginPath(); ctx.roundRect(-11, -7, 8, 9, 3); ctx.roundRect(3, -7, 8, 9, 3); ctx.fill();
@@ -3543,25 +4302,23 @@
             ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
           });
         } else {
-          // חליפת סקי/סנובורד מלאה מותאמת לכל דמות
           ctx.fillStyle = cfg.jacketColor;
           ctx.strokeStyle = cfg.jacketDark;
           ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.roundRect(-14, -22, 28, 22, 8); ctx.fill(); ctx.stroke();
 
-          // רוכסן עדין או סוללת שובע לרובוט
           if (selectedChar === 'yuval') {
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.roundRect(-7, -17, 14, 10, 3); ctx.fill();
-            ctx.fillStyle = needLevel > 40 ? '#22c55e' : (needLevel > 15 ? '#f59e0b' : '#ef4444');
-            ctx.fillRect(-5, -15, Math.max(0, (needLevel / 100) * 10), 6);
+            ctx.fillStyle = hasPower ? '#22c55e' : (needLevel > 0 ? '#f59e0b' : '#ef4444');
+            const fillW = Math.max(needLevel > 0 ? 3 : 0, (needLevel / 100) * 10);
+            ctx.fillRect(-5, -15, fillW, 6);
           } else {
             ctx.strokeStyle = cfg.id === 'nevo' ? '#facc15' : 'rgba(255,255,255,0.45)';
             ctx.lineWidth = 1.8;
             ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -2); ctx.stroke();
           }
 
-          // שרוולים וכפפות תואמות
           ctx.strokeStyle = cfg.jacketColor;
           ctx.lineWidth = 7;
           ctx.lineCap = 'round';
@@ -3576,7 +4333,6 @@
           ctx.fill();
         }
 
-        // ראש הדמות
         ctx.save();
         ctx.translate(0, -34);
         if (selectedChar === 'rider') drawAshaiHead(ctx, 18, false, nakedVisual, faceSlots.rider);
@@ -3587,8 +4343,9 @@
 
         ctx.restore();
 
-        // חיווי קומי כשהדמות רעבה (יובל) או צמאה עם קצף מהפה (נבו)
-        if (selectedChar === 'yuval' && needLevel <= 0 && gameState === 'playing') {
+        // חיווי פגיעות כשהשחקן לא השלים 3/5 לפני המפלצת
+        const vulnerableNow = !hasPower && (cycleMissedAnnounced || yetiState === 'chasing');
+        if (selectedChar === 'yuval' && vulnerableNow && gameState === 'playing') {
           ctx.save();
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#ef4444';
@@ -3603,7 +4360,7 @@
           ctx.fillText('!', riderX + 29, riderY - 53 - airHeight);
           ctx.restore();
         }
-        if (selectedChar === 'nevo' && needLevel <= 0 && gameState === 'playing') {
+        if (selectedChar === 'nevo' && vulnerableNow && gameState === 'playing') {
           ctx.save();
           ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
           ctx.strokeStyle = '#94a3b8';
@@ -3671,7 +4428,6 @@
         for (const g of gates) drawGate(g);
         for (const pk of pickups) drawPickup(pk);
 
-        // מיון עומק פשוט ביחס לגולש
         const behind = [];
         const front = [];
         for (const o of obstacles) {
@@ -3681,13 +4437,14 @@
         for (const o of behind) drawObstacle(o);
 
         drawYeti();
+        drawAmriSaadia('behind');
         if (bider && bider.y < riderY) drawBider();
         drawPlayer();
         if (bider && bider.y >= riderY) drawBider();
+        drawAmriSaadia('front');
 
         for (const o of front) drawObstacle(o);
 
-        // חלקיקים
         for (const p of particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -3696,27 +4453,42 @@
           ctx.restore();
         }
 
-        // טקסט צף
         for (const ft of floatingTexts) {
           ctx.save();
-          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          const lifeRatio = Math.max(0, ft.life / ft.maxLife);
+          ctx.globalAlpha = ft.lane === 'bottom' ? Math.min(1, lifeRatio * 2.2) : lifeRatio;
           ctx.font = `900 ${ft.size}px 'Heebo', sans-serif`;
           ctx.textAlign = 'center';
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = '#ffffff';
-          ctx.strokeText(ft.text, ft.x, ft.y);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
+          if (ft.lane === 'bottom') {
+            ctx.textBaseline = 'middle';
+            const maxPillW = width - 24;
+            const tw = Math.min(maxPillW - 22, ctx.measureText(ft.text).width);
+            const pillW = tw + 22;
+            const pillH = Math.round(ft.size + 13);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = ft.color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(ft.x - pillW / 2, ft.y - pillH / 2, pillW, pillH, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y + 0.5, maxPillW - 18);
+          } else {
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#ffffff';
+            ctx.strokeText(ft.text, ft.x, ft.y);
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+          }
           ctx.restore();
         }
 
-        // פתיתי שלג
         for (const s of snowflakes) {
           ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
           ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         }
 
-        // הבזק קצר בפגיעה/בעיטה
         if (flashTimer > 0) {
           ctx.fillStyle = flashColor;
           ctx.globalAlpha = Math.min(0.32, flashTimer * 1.4);
@@ -3744,7 +4516,6 @@
         const r = size * 0.44;
         const step = (Math.PI * 2) / ROULETTE_SECTORS;
 
-        // מסגרת קזינו חיצונית מעץ וזהב
         rouletteCtx.save();
         rouletteCtx.translate(cx, cy);
         rouletteCtx.fillStyle = '#3f2718';
@@ -3755,7 +4526,6 @@
         rouletteCtx.fill();
         rouletteCtx.stroke();
 
-        // החלק המסתובב של הגלגל (גזרות + מספרים)
         rouletteCtx.save();
         rouletteCtx.rotate(angle);
 
@@ -3771,7 +4541,6 @@
           rouletteCtx.lineWidth = 1.5;
           rouletteCtx.stroke();
 
-          // מספר לבן חד מיושר לחלק החיצוני של כל גזרה (ניצב ישר מול החץ למעלה)
           const mid = a0 + step * 0.5;
           rouletteCtx.save();
           rouletteCtx.rotate(mid + Math.PI / 2);
@@ -3785,14 +4554,12 @@
           rouletteCtx.restore();
         }
 
-        // טבעת פנימית עדינה המפרידה את פס המספרים
         rouletteCtx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
         rouletteCtx.lineWidth = 1.5;
         rouletteCtx.beginPath();
         rouletteCtx.arc(0, 0, r * 0.56, 0, Math.PI * 2);
         rouletteCtx.stroke();
 
-        // הדגשת הגזרה שעצרה מתחת לחץ בסוף הסיבוב
         if (rouletteFinished) {
           const winA0 = rouletteChosenSector * step;
           rouletteCtx.strokeStyle = '#ffffff';
@@ -3806,7 +4573,6 @@
 
         rouletteCtx.restore();
 
-        // מרכז הגלגל (בסוף הסיבוב מציג את המספר והצבע שנפלו, ישר לקריאה)
         if (rouletteFinished) {
           rouletteCtx.fillStyle = rouletteChosenSector % 2 === 0 ? '#dc2626' : '#0f172a';
           rouletteCtx.strokeStyle = '#fef3c7';
@@ -3853,12 +4619,10 @@
         const cfg = CHAR_CONFIGS[selectedChar];
         rouletteWon = Math.random() < cfg.rouletteWinChance;
 
-        // בוחרים סקטור יעד: זוגי = אדום (ניצחון), אי-זוגי = שחור (הפסד)
         const sectorStep = (Math.PI * 2) / ROULETTE_SECTORS;
         const targetParity = rouletteWon ? 0 : 1;
         const chosenSector = Math.floor(Math.random() * (ROULETTE_SECTORS / 2)) * 2 + targetParity;
         rouletteChosenSector = chosenSector;
-        // החץ נמצא למעלה (-Math.PI / 2)
         const desiredMod = (-Math.PI / 2) - (chosenSector * sectorStep + sectorStep * 0.5);
         const currentMod = rouletteAngle % (Math.PI * 2);
         let delta = desiredMod - currentMod;
@@ -3949,6 +4713,15 @@
         } else if (cause === 'bider') {
           goIcon.textContent = '😴🥬';
           goCauseText.textContent = 'נתקעת בבידר הטבעוני שנרדם באמצע המסלול!';
+        } else if (cause === 'amri') {
+          goIcon.textContent = '💜🏂';
+          goCauseText.textContent = 'התנגשת באמרי הזב"מ שגלש לאט במדרון!';
+        } else if (cause === 'saadia') {
+          goIcon.textContent = '💨💥';
+          goCauseText.textContent = 'סעדיה טס מלמעלה ודרס אותך!';
+        } else if (cause === 'amri_saadia_crash') {
+          goIcon.textContent = '💥😵‍💫';
+          goCauseText.textContent = 'נפלת לתוך ערימת ההתרסקות של אמרי הזב"מ וסעדיה!';
         } else {
           goIcon.textContent = '💥';
           goCauseText.textContent = 'התרסקת במכשול על המדרון!';
@@ -3961,7 +4734,15 @@
         const cfg = CHAR_CONFIGS[selectedChar];
         const reason = gameOverCause === 'yeti'
           ? 'ומפלצת השלג טרפה אותי'
-          : (gameOverCause === 'bider' ? 'ונתקעתי בבידר הטבעוני 😴' : 'והתרסקתי במדרון');
+          : (gameOverCause === 'bider'
+            ? 'ונתקעתי בבידר הטבעוני 😴'
+            : (gameOverCause === 'amri'
+              ? 'והתנגשתי באמרי הזב"מ'
+              : (gameOverCause === 'saadia'
+                ? 'וסעדיה דרס אותי 💨'
+                : (gameOverCause === 'amri_saadia_crash'
+                  ? 'ונתקעתי בהתרסקות של אמרי וסעדיה 💥'
+                  : 'והתרסקתי במדרון'))));
         const msg = `בנסקי 2027 (${APP_VERSION})! שיחקתי בתור ${cfg.name}, הגעתי ל-${Math.round(score).toLocaleString('he-IL')} נק׳ (${Math.floor(distMeters)} מ׳) ${reason}. תנסו לעבור אותי!`;
         try {
           const ta = document.createElement('textarea');
@@ -3980,7 +4761,7 @@
       }
 
       /* ============================================================
-         16. לולאה ראשית (עטופה ב-try/catch כך שלעולם לא תקפא)
+         16. לולאה ראשית
          ============================================================ */
       function mainLoop(timestamp) {
         try {
@@ -4005,7 +4786,7 @@
       }
 
       /* ============================================================
-         17. חיבור מאזינים ואתחול (boot מוגן מפני הרצה כפולה)
+         17. חיבור מאזינים ואתחול
          ============================================================ */
       function bindTouchButton(btn, keyName) {
         const down = (e) => {
@@ -4053,7 +4834,6 @@
           if (document.hidden) clearInputs();
         });
 
-        // בחירת שחקן וגרירת תמונה על כרטיסי דמויות
         charCards.forEach((card) => {
           const cid = card.dataset.char;
           card.addEventListener('click', () => {
@@ -4076,7 +4856,6 @@
 
         wireDropZone(faceDropZone, () => activeFaceTab);
 
-        // מגירת כוונון פרצופים
         toggleFacesBtn.addEventListener('click', () => {
           const hidden = facesDrawer.classList.toggle('hidden');
           toggleFacesArrow.textContent = hidden ? '▼' : '▲';
@@ -4090,7 +4869,6 @@
           });
         });
 
-        // העלאת תמונה לכל משבצת
         uploadFaceBtn.addEventListener('click', () => {
           const inp = document.getElementById('fileInput_' + activeFaceTab);
           if (inp) {
@@ -4135,7 +4913,6 @@
         tuneY.addEventListener('input', onTune);
         tuneX.addEventListener('input', onTune);
 
-        // כפתורי ניווט ומשחק
         startBtn.addEventListener('click', startGame);
         muteBtn.addEventListener('click', toggleMute);
         menuMuteBtn.addEventListener('click', toggleMute);
@@ -4168,12 +4945,10 @@
         rouletteSpinBtn.addEventListener('click', spinRoulette);
         rouletteDoneBtn.addEventListener('click', closeRoulette);
 
-        // כפתורי מגע
         bindTouchButton(touchLeft, 'left');
         bindTouchButton(touchRight, 'right');
         bindTouchButton(touchJump, 'jump');
 
-        // גרירת אצבע על הקנבס (מולטי-טאץ׳ מאובטח: הרמת אצבע קפיצה לא מבטלת היגוי!)
         canvas.addEventListener('touchstart', (e) => {
           if (gameState !== 'playing') return;
           ensureAudio();
@@ -4209,7 +4984,6 @@
         canvas.addEventListener('touchend', endTouchDrag, { passive: true });
         canvas.addEventListener('touchcancel', endTouchDrag, { passive: true });
 
-        // גרירה עם עכבר במחשב
         canvas.addEventListener('mousedown', (e) => {
           if (gameState !== 'playing') return;
           ensureAudio();
@@ -4228,7 +5002,6 @@
           }
         });
 
-        // מקלדת
         window.addEventListener('keydown', (e) => {
           if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) &&
               (gameState === 'playing' || gameState === 'roulette')) {
@@ -4273,31 +5046,28 @@
         if (booted) return;
         booted = true;
 
-        // 1. אתחול כל 6 משבצות הפרצופים לפני קריאה ל-.load() (מונע TDZ!)
         faceSlots.rider   = new FaceSlot('rider', drawAshaiHead);
         faceSlots.rhino   = new FaceSlot('rhino', drawRhinoHead);
         faceSlots.yuval   = new FaceSlot('yuval', drawYuvalHead);
         faceSlots.nevo    = new FaceSlot('nevo', drawNevoHead);
         faceSlots.monster = new FaceSlot('monster', drawMonsterHead);
         faceSlots.bider   = new FaceSlot('bider', drawBiderHead);
+        faceSlots.amri    = new FaceSlot('amri', drawAmriHead);
+        faceSlots.saadia  = new FaceSlot('saadia', drawSaadiaHead);
 
-        // 2. אתחול גודל קנבס, תצוגה ושיא
         menuBest.textContent = bestScore.toLocaleString('he-IL');
         syncMuteIcon();
         resizeCanvas();
         bindEvents();
 
-        // 3. טעינת תמונות מהמכשיר או אוטומטית מהתיקייה
         Object.keys(faceSlots).forEach((id) => faceSlots[id].load());
 
-        // 4. עדכון תצוגה התחלתית וציור רקע נעים
         updateCharSelectionUI();
         renderAllCardPreviews();
         syncTunerUI();
         resetGame();
         showScreen('menu');
 
-        // 5. התחלת לולאת האנימציה
         requestAnimationFrame(mainLoop);
       }
 
