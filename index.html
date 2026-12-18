@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="בנסקי 2027" />
-  <title>בנסקי 2027 — v2.1.5</title>
+  <title>בנסקי 2027 — v2.1.8</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2942'/%3E%3Cpath d='M8 48 L26 18 L38 34 L46 24 L58 48 Z' fill='%23e8f4fc'/%3E%3Cpath d='M26 18 L32 26 L26 24 L21 27 Z' fill='%2338bdf8'/%3E%3Ccircle cx='48' cy='14' r='6' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -305,6 +305,21 @@
       font-size: 12px;
       font-weight: 900;
       animation: coldPulse 1.1s ease-in-out infinite alternate;
+    }
+
+    .pace-pill {
+      background: rgba(241, 245, 249, 0.9);
+      border-color: #cbd5e1;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pace-pill.full {
+      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+      border-color: #f87171;
+      color: #991b1b;
     }
 
     @keyframes coldPulse {
@@ -1047,6 +1062,7 @@
 
       <div class="hud-status-row">
         <div class="hud-pill defense-pill" id="hudDefense">אין מגפיים</div>
+        <div class="hud-pill pace-pill" id="hudPace" title="קצב המשחק (עולה מ-50% ל-100% תוך 5 דקות)">קצב: 50%</div>
 
         <div class="meter-pill need-hunger hidden" id="hudNeed">
           <span id="hudNeedText">שובע: 100%</span>
@@ -1086,7 +1102,7 @@
       <div class="card" id="startCard">
         <div class="brand-row">
           <h1>בנסקי 2027</h1>
-          <span class="version-pill">v2.1.5</span>
+          <span class="version-pill">v2.1.8</span>
         </div>
         <p class="subtitle">בחר דמות וצא לכבוש את המדרון</p>
         <div class="best-badge">🏆 שיא אישי: <span id="startBest">0</span></div>
@@ -1270,9 +1286,6 @@
       }
       function lsSet(key, val) {
         try { window.localStorage.setItem(key, val); return true; } catch (e) { return false; }
-      }
-      function lsRemove(key) {
-        try { window.localStorage.removeItem(key); } catch (e) {}
       }
 
       // =====================================================
@@ -1526,6 +1539,7 @@
       const hudSpeed = document.getElementById('hudSpeed');
       const hudChar = document.getElementById('hudChar');
       const hudDefense = document.getElementById('hudDefense');
+      const hudPace = document.getElementById('hudPace');
       const hudNeed = document.getElementById('hudNeed');
       const hudNeedText = document.getElementById('hudNeedText');
       const hudNeedFill = document.getElementById('hudNeedFill');
@@ -1588,6 +1602,18 @@
       const mainMenuBtn = document.getElementById('mainMenuBtn');
       const runtimeErr = document.getElementById('runtimeErr');
 
+      function showRuntimeErr(err) {
+        runtimeErr.textContent = 'שגיאה: ' + (err && err.message ? err.message : String(err));
+        runtimeErr.classList.remove('hidden');
+      }
+
+      window.addEventListener('error', (e) => {
+        showRuntimeErr(e.error || e.message || 'שגיאת ריצה לא צפויה');
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        showRuntimeErr(e.reason || 'שגיאה אסינכרונית לא צפויה');
+      });
+
       // =====================================================
       //  Game State Variables (declared BEFORE any drawing/load calls!)
       // =====================================================
@@ -1607,10 +1633,18 @@
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
       let animTime = 0;
 
+      const SPEED_RAMP_DURATION = 300; // 5 minutes of active play (seconds)
+      const START_SPEED_SCALE = 0.5;   // Start at 50% speed and ramp smoothly to 100%
+      function getTimeSpeedScale() {
+        return START_SPEED_SCALE + (1 - START_SPEED_SCALE) * Math.min(1, playTime / SPEED_RAMP_DURATION);
+      }
+
       let bestScore = parseInt(lsGet(BEST_KEY) || '0', 10) || 0;
       let score = 0;
       let distance = 0;
-      let speed = 290;
+      let playTime = 0;
+      let fullSpeedAnnounced = false;
+      let speed = 145;
       let lives = 3;
       let starsCollected = 0;
       let monstersKicked = 0;
@@ -1728,13 +1762,11 @@
       function drawCartoonRhinoFace(c, rx, ry) {
         c.fillStyle = '#eab696';
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.fill();
-        // Big happy grin
         c.fillStyle = '#5c4033';
         c.beginPath(); c.ellipse(0, ry * 0.42, rx * 0.78, ry * 0.45, 0, 0, Math.PI); c.fill();
         c.fillStyle = '#ffffff';
         c.beginPath(); c.ellipse(0, ry * 0.3, rx * 0.45, ry * 0.18, 0, 0, Math.PI); c.fill();
         c.strokeStyle = '#7f1d1d'; c.lineWidth = Math.max(1.2, rx * 0.045); c.stroke();
-        // Bold eyebrows & eyes
         c.fillStyle = '#1e293b';
         c.beginPath();
         c.arc(-rx * 0.3, -ry * 0.12, Math.max(1.8, rx * 0.09), 0, Math.PI * 2);
@@ -1750,7 +1782,6 @@
       function drawCartoonYuvalFace(c, rx, ry) {
         c.fillStyle = '#dbeafe';
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.fill();
-        // Digital visor eyes
         c.fillStyle = '#0f172a';
         c.beginPath(); c.roundRect(-rx * 0.68, -ry * 0.3, rx * 1.36, ry * 0.36, 7); c.fill();
         c.fillStyle = '#38bdf8';
@@ -1758,7 +1789,6 @@
         c.arc(-rx * 0.3, -ry * 0.12, Math.max(2, rx * 0.12), 0, Math.PI * 2);
         c.arc(rx * 0.3, -ry * 0.12, Math.max(2, rx * 0.12), 0, Math.PI * 2);
         c.fill();
-        // Happy LED mouth
         c.strokeStyle = '#0284c7'; c.lineWidth = Math.max(1.8, rx * 0.08);
         c.beginPath(); c.arc(0, ry * 0.26, rx * 0.36, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
       }
@@ -1766,13 +1796,11 @@
       function drawCartoonNevoFace(c, rx, ry) {
         c.fillStyle = '#f2c1a0';
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.fill();
-        // Soft rosy cheeks
         c.fillStyle = 'rgba(244, 114, 182, 0.25)';
         c.beginPath();
         c.ellipse(-rx * 0.46, ry * 0.14, rx * 0.18, ry * 0.1, 0, 0, Math.PI * 2);
         c.ellipse(rx * 0.46, ry * 0.14, rx * 0.18, ry * 0.1, 0, 0, Math.PI * 2);
         c.fill();
-        // Expressive eyes with subtle shine dots
         c.fillStyle = '#0f172a';
         const er = Math.max(2, rx * 0.095);
         c.beginPath();
@@ -1784,7 +1812,6 @@
         c.arc(-rx * 0.34, -ry * 0.13, er * 0.35, 0, Math.PI * 2);
         c.arc(rx * 0.28, -ry * 0.13, er * 0.35, 0, Math.PI * 2);
         c.fill();
-        // Friendly eyebrows
         c.strokeStyle = '#334155';
         c.lineWidth = Math.max(1.4, rx * 0.06);
         c.lineCap = 'round';
@@ -1792,12 +1819,10 @@
         c.moveTo(-rx * 0.46, -ry * 0.28); c.quadraticCurveTo(-rx * 0.31, -ry * 0.35, -rx * 0.16, -ry * 0.28);
         c.moveTo(rx * 0.16, -ry * 0.28); c.quadraticCurveTo(rx * 0.31, -ry * 0.35, rx * 0.46, -ry * 0.28);
         c.stroke();
-        // Clean warm nose
         c.fillStyle = '#d99870';
         c.beginPath();
         c.ellipse(0, ry * 0.08, rx * 0.11, ry * 0.09, 0, 0, Math.PI * 2);
         c.fill();
-        // Happy smile
         c.fillStyle = '#ffffff';
         c.beginPath(); c.ellipse(0, ry * 0.3, rx * 0.38, ry * 0.15, 0, 0, Math.PI); c.fill();
         c.strokeStyle = '#7f1d1d'; c.lineWidth = Math.max(1.2, rx * 0.05); c.stroke();
@@ -1833,7 +1858,6 @@
         const { dizzy = false, cold = false, foamy = false } = opts;
         c.save();
 
-        // Ears / robot bolts
         if (charId === 'yuval') {
           c.fillStyle = '#64748b';
           c.strokeStyle = '#334155';
@@ -1855,12 +1879,10 @@
           : (charId === 'yuval' ? drawCartoonYuvalFace : (charId === 'nevo' ? drawCartoonNevoFace : drawCartoonRiderFace));
         drawClippedPhoto(c, slot, rx, ry, fallback);
 
-        // Outline
         c.strokeStyle = cold ? '#bae6fd' : (charId === 'yuval' ? '#94a3b8' : (charId === 'nevo' ? '#fef08a' : '#ffffff'));
         c.lineWidth = Math.max(1.8, rx * 0.08);
         c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.stroke();
 
-        // Character-specific headgear (kept high above face so photo stays clear!)
         if (charId === 'rider') {
           c.fillStyle = '#0284c7';
           c.beginPath();
@@ -1872,7 +1894,6 @@
           c.beginPath(); c.roundRect(-rx * 1.04, -ry * 0.7, rx * 2.08, ry * 0.22, 6); c.fill();
           c.fillStyle = '#f8fafc';
           c.beginPath(); c.arc(0, -ry * 1.28, rx * 0.25, 0, Math.PI * 2); c.fill();
-          // Raised goggles
           c.fillStyle = '#0f172a';
           c.beginPath(); c.roundRect(-rx * 0.86, -ry * 0.96, rx * 1.72, ry * 0.4, 9); c.fill();
           c.fillStyle = '#38bdf8';
@@ -1884,7 +1905,6 @@
           c.lineTo(rx * 1.02, -ry * 0.58);
           c.quadraticCurveTo(0, -ry * 0.74, -rx * 1.02, -ry * 0.58);
           c.closePath(); c.fill();
-          // Cute rhino horn!
           c.fillStyle = '#fef3c7';
           c.strokeStyle = '#92400e';
           c.lineWidth = Math.max(1.2, rx * 0.06);
@@ -1893,7 +1913,6 @@
           c.quadraticCurveTo(0, -ry * 1.56, rx * 0.26, -ry * 0.86);
           c.closePath(); c.fill(); c.stroke();
         } else if (charId === 'yuval') {
-          // Metallic helmet cap + blinking antenna
           c.fillStyle = '#94a3b8';
           c.strokeStyle = '#334155';
           c.lineWidth = Math.max(1.2, rx * 0.05);
@@ -1905,7 +1924,6 @@
           c.fillStyle = blink ? '#ef4444' : '#facc15';
           c.beginPath(); c.arc(0, -ry * 1.56, rx * 0.16, 0, Math.PI * 2); c.fill();
         } else if (charId === 'nevo') {
-          // Seated colorful bee-eater feather crest (tucked cleanly into crown so it never floats)
           [[-0.22, '#0ea5e9'], [0, '#10b981'], [0.22, '#f59e0b']].forEach(([ox, col]) => {
             c.fillStyle = col;
             c.strokeStyle = 'rgba(15, 23, 42, 0.3)';
@@ -1914,7 +1932,6 @@
             c.ellipse(rx * ox, -ry * 1.2, rx * 0.13, ry * 0.3, ox * 1.15, 0, Math.PI * 2);
             c.fill(); c.stroke();
           });
-          // Bee-eater turquoise knit cap with crisp border
           c.fillStyle = '#0d9488';
           c.strokeStyle = '#115e59';
           c.lineWidth = Math.max(1.2, rx * 0.05);
@@ -1923,12 +1940,10 @@
           c.lineTo(rx * 1.02, -ry * 0.56);
           c.quadraticCurveTo(0, -ry * 0.75, -rx * 1.02, -ry * 0.56);
           c.closePath(); c.fill(); c.stroke();
-          // Gold cap rim
           c.fillStyle = '#facc15';
           c.strokeStyle = '#b45309';
           c.lineWidth = Math.max(1, rx * 0.035);
           c.beginPath(); c.roundRect(-rx * 1.04, -ry * 0.7, rx * 2.08, ry * 0.2, 5); c.fill(); c.stroke();
-          // Raised ski goggles on cap (keeps face photo 100% uncovered)
           c.fillStyle = '#0f172a';
           c.beginPath(); c.roundRect(-rx * 0.82, -ry * 0.98, rx * 1.64, ry * 0.34, 8); c.fill();
           const ngGrad = c.createLinearGradient(-rx * 0.7, -ry * 0.94, rx * 0.7, -ry * 0.68);
@@ -1941,7 +1956,6 @@
           c.beginPath(); c.roundRect(-rx * 0.54, -ry * 0.88, rx * 0.42, ry * 0.07, 3); c.fill();
         }
 
-        // Comical white foam at mouth for thirsty Nevo!
         if (foamy) {
           const t = performance.now() * 0.008;
           c.fillStyle = '#ffffff';
@@ -1955,7 +1969,6 @@
           }
         }
 
-        // Dizzy stars
         if (dizzy) {
           const ang = performance.now() * 0.008;
           c.font = `900 ${Math.round(rx * 0.52)}px Heebo, sans-serif`;
@@ -1973,16 +1986,13 @@
       function drawCartoonYetiFace(c, rx, ry, roarOpen = 0.85) {
         c.fillStyle = '#64748b';
         c.beginPath(); c.ellipse(0, ry * 0.08, rx * 0.82, ry * 0.78, 0, 0, Math.PI * 2); c.fill();
-        // Fierce brows
         c.fillStyle = '#f8fafc';
         c.beginPath(); c.moveTo(-rx * 0.72, -ry * 0.42); c.lineTo(-rx * 0.06, -ry * 0.12); c.lineTo(-rx * 0.16, -ry * 0.46); c.closePath(); c.fill();
         c.beginPath(); c.moveTo(rx * 0.72, -ry * 0.42); c.lineTo(rx * 0.06, -ry * 0.12); c.lineTo(rx * 0.16, -ry * 0.46); c.closePath(); c.fill();
-        // Glowing eyes
         c.fillStyle = '#fde047';
         c.beginPath(); c.arc(-rx * 0.34, -ry * 0.12, rx * 0.14, 0, Math.PI * 2); c.arc(rx * 0.34, -ry * 0.12, rx * 0.14, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#b91c1c';
         c.beginPath(); c.arc(-rx * 0.34, -ry * 0.12, rx * 0.065, 0, Math.PI * 2); c.arc(rx * 0.34, -ry * 0.12, rx * 0.065, 0, Math.PI * 2); c.fill();
-        // Mouth & fangs
         const mh = ry * (0.28 + roarOpen * 0.22);
         c.fillStyle = '#450a0a';
         c.beginPath(); c.ellipse(0, ry * 0.42, rx * 0.56, mh, 0, 0, Math.PI * 2); c.fill();
@@ -2001,7 +2011,6 @@
       function drawMonsterHead(c, rx, ry, slot, opts = {}) {
         const { roarOpen = 0.85, dizzy = false } = opts;
         c.save();
-        // Outer jagged fur mane
         c.fillStyle = '#e2e8f0';
         c.strokeStyle = '#94a3b8';
         c.lineWidth = Math.max(1.5, rx * 0.06);
@@ -2016,7 +2025,6 @@
         }
         c.closePath(); c.fill(); c.stroke();
 
-        // Clipped face (uploaded ./monster.png OR cartoon Yeti fallback)
         drawClippedPhoto(c, slot, rx * 0.9, ry * 0.92, (cc, crx, cry) => drawCartoonYetiFace(cc, crx, cry, roarOpen));
 
         c.strokeStyle = '#e2e8f0';
@@ -2058,12 +2066,11 @@
           this.adj = { ...this.defaultAdj };
           this.img = new Image();
           this.loaded = false;
-          this.source = 'default'; // 'default' | 'file' | 'local' | 'removed'
+          this.source = 'default';
           this._loadToken = 0;
 
           this.buildPanelUI();
           this.bindEvents();
-          // NOTE: load() is intentionally deferred to boot() so all instances exist first!
         }
 
         buildPanelUI() {
@@ -2343,7 +2350,6 @@
           c.translate(112, 118);
           drawMonsterHead(c, 58, 60, faceSlots.monster, { roarOpen: 0.85, dizzy: Boolean(opts.dizzy) });
         } else {
-          // Jacket shoulder silhouette with generous top margin for antlers/antenna/feathers
           const jacketColor = id === 'rhino' ? '#475569'
             : (id === 'yuval' ? '#334155' : (id === 'nevo' ? '#0d9488' : '#f97316'));
           c.translate(112, 138);
@@ -2450,13 +2456,11 @@
         rCtx.save();
         rCtx.translate(cx, cy);
 
-        // Rim
         rCtx.fillStyle = '#3f2718';
         rCtx.strokeStyle = '#facc15';
         rCtx.lineWidth = 6;
         rCtx.beginPath(); rCtx.arc(0, 0, outerR, 0, Math.PI * 2); rCtx.fill(); rCtx.stroke();
 
-        // Rotating pockets — slice i centered at (-PI/2 + i*SLICE_ARC) + wheelAngle
         rCtx.save();
         rCtx.rotate(roulette.wheelAngle);
         for (let i = 0; i < WHEEL_SLICES.length; i++) {
@@ -2476,7 +2480,6 @@
         }
         rCtx.restore();
 
-        // Center brass hub
         const hub = rCtx.createRadialGradient(-6, -6, 4, 0, 0, pocketR * 0.42);
         hub.addColorStop(0, '#fef08a');
         hub.addColorStop(0.6, '#d97706');
@@ -2484,7 +2487,6 @@
         rCtx.fillStyle = hub;
         rCtx.beginPath(); rCtx.arc(0, 0, pocketR * 0.4, 0, Math.PI * 2); rCtx.fill();
 
-        // Ball
         const ballTrackR = roulette.spinning
           ? pocketR * (0.94 - Math.pow(Math.min(1, roulette.elapsed / roulette.duration), 2) * 0.25)
           : (roulette.done ? pocketR * 0.69 : pocketR * 0.92);
@@ -2495,7 +2497,6 @@
         rCtx.arc(Math.cos(roulette.ballAngle) * ballTrackR, Math.sin(roulette.ballAngle) * ballTrackR, 7.5, 0, Math.PI * 2);
         rCtx.fill(); rCtx.stroke();
 
-        // Top fixed pointer
         rCtx.fillStyle = '#fde047';
         rCtx.strokeStyle = '#713f12';
         rCtx.lineWidth = 2;
@@ -2552,7 +2553,6 @@
         roulette.startWheelAngle = roulette.wheelAngle;
         roulette.startBallAngle = -Math.PI / 2;
 
-        // Align slice chosenIdx directly under top pointer (-PI/2)
         const baseTarget = -(chosenIdx * SLICE_ARC);
         const deltaWheel = ((baseTarget - roulette.startWheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         roulette.targetWheelAngle = roulette.startWheelAngle + Math.PI * 2 * 5 + deltaWheel;
@@ -2615,7 +2615,7 @@
           spawnBurst(player.x, player.y, '#fde047', 24, 1.0);
         } else {
           hasClothes = false;
-          clothesSpawnTimer = 10.0; // STRICT 10.0 seconds cadence
+          clothesSpawnTimer = 10.0;
           coldTextTimer = 1.3;
           addFloatingText(player.x, player.y - 48, 'בררר! איבדת את הבגדים!', '#0284c7', 20);
         }
@@ -2699,7 +2699,9 @@
 
         score = 0;
         distance = 0;
-        speed = 290;
+        playTime = 0;
+        fullSpeedAnnounced = false;
+        speed = 145;
         lives = 3;
         starsCollected = 0;
         monstersKicked = 0;
@@ -2795,7 +2797,10 @@
         setCachedText('best', startBest, bestScore.toLocaleString('he-IL'));
         setCachedText('char', hudChar, cfg.name);
 
-        // Defense pill per character
+        const pacePct = Math.round(getTimeSpeedScale() * 100);
+        setCachedText('pace', hudPace, `קצב: ${pacePct}%`);
+        hudPace.classList.toggle('full', pacePct >= 100);
+
         hudDefense.classList.remove('ready', 'strong-teal', 'danger-blink');
         if (selectedChar === 'rider') {
           if (hasBoots) {
@@ -2829,7 +2834,6 @@
           }
         }
 
-        // Need meter (Yuval / Nevo)
         if (cfg.needType === 'hunger' || cfg.needType === 'thirst') {
           hudNeed.classList.remove('hidden', 'need-hunger', 'need-thirst', 'need-empty');
           const pct = Math.max(0, Math.min(100, Math.round(needLevel)));
@@ -2849,7 +2853,6 @@
           hudNeed.classList.add('hidden');
         }
 
-        // Deer turbo meter
         if (speedBoostTimer > 0) {
           hudBoost.classList.remove('hidden');
           setCachedText('boostTxt', hudBoostText, `🔥 טורבו: ${speedBoostTimer.toFixed(1)} ש׳`);
@@ -2858,8 +2861,7 @@
           hudBoost.classList.add('hidden');
         }
 
-        // Freezing pill
-        if (!hasClothes) {
+        if (!hasClothes && !isMangina) {
           hudCold.classList.remove('hidden');
           setCachedText('coldSec', hudColdSec, Math.max(0, clothesSpawnTimer).toFixed(1));
         } else {
@@ -3031,7 +3033,6 @@
       function update(dt) {
         animTime += dt;
 
-        // Ambient snow always animates gently
         for (const s of snowflakes) {
           s.x += s.vx * dt;
           s.y += s.vy * dt * (gameState === STATE.PLAYING ? 1.1 : 0.65);
@@ -3090,6 +3091,8 @@
 
         if (gameState !== STATE.PLAYING) return;
 
+        const cfg = CHAR_CONFIGS[selectedChar];
+
         if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
         if (player.dizzyTimer > 0) player.dizzyTimer = Math.max(0, player.dizzyTimer - dt);
         if (speedBoostTimer > 0) speedBoostTimer = Math.max(0, speedBoostTimer - dt);
@@ -3098,8 +3101,14 @@
           if (comboTimer <= 0) combo = 1;
         }
 
-        // Smooth speed formula
-        const baseSpeed = Math.min(610, 285 + distance * 0.15);
+        // Smooth speed formula (ramps linearly from 50% to 100% over 5 minutes of active play)
+        playTime += dt;
+        const timeSpeedScale = getTimeSpeedScale();
+        if (!fullSpeedAnnounced && playTime >= SPEED_RAMP_DURATION) {
+          fullSpeedAnnounced = true;
+          addFloatingText(player.x, player.y - 58, 'קצב מלא 100%! 🔥', '#dc2626', 21);
+        }
+        const baseSpeed = Math.min(610, 285 + distance * 0.15) * timeSpeedScale;
         const targetSpeed = baseSpeed
           * (hasClothes || isMangina ? 1.0 : 0.55)
           * (speedBoostTimer > 0 ? 1.50 : 1.0)
@@ -3125,6 +3134,32 @@
         else if (player.x > maxX - 12) { player.x = maxX - 12; player.vx *= -0.15; }
         player.lean += ((player.vx / maxVx) - player.lean) * Math.min(1, dt * 10);
 
+        // Hunger (Yuval) & Thirst (Nevo) drain scaled fairly with the game pace
+        if (cfg.needType === 'hunger' || cfg.needType === 'thirst') {
+          const prevLevel = needLevel;
+          const drainRate = (100 / cfg.needMaxSec) * timeSpeedScale;
+          needLevel = Math.max(0, needLevel - drainRate * dt);
+          if (prevLevel > 0 && needLevel <= 0) {
+            needWarnTimer = 2.6;
+            addFloatingText(
+              player.x, player.y - 52,
+              cfg.needType === 'hunger' ? 'יובל רעב! קח צ׳יטוס או דוריטוס!' : 'נבו צמא! קצף מהפה! קח מים!',
+              '#dc2626', 18
+            );
+            if (warnActive) yetiBannerSub.textContent = getYetiWarningSub();
+          } else if (needLevel <= 0) {
+            needWarnTimer -= dt;
+            if (needWarnTimer <= 0) {
+              needWarnTimer = 2.8;
+              addFloatingText(
+                player.x, player.y - 50,
+                cfg.needType === 'hunger' ? 'רעב! קח חטיף!' : 'צמא! שתה מים!',
+                '#dc2626', 15
+              );
+            }
+          }
+        }
+
         // Cold state & STRICT 10.0-second ski clothes spawns
         if (!hasClothes && !isMangina) {
           clothesSpawnTimer -= dt;
@@ -3149,32 +3184,24 @@
           }
         }
 
-        // Yuval hunger / Nevo thirst drain
-        const cfg = CHAR_CONFIGS[selectedChar];
-        if (cfg.needType === 'hunger' || cfg.needType === 'thirst') {
-          needLevel = Math.max(0, needLevel - (100 / cfg.needMaxSec) * dt);
-          if (needLevel <= 0) {
-            needWarnTimer -= dt;
-            if (needWarnTimer <= 0) {
-              needWarnTimer = 2.8;
-              addFloatingText(
-                player.x, player.y - 56,
-                cfg.needType === 'hunger' ? 'רעב! חפש חטיף!' : 'צמא! קצף מהפה!',
-                '#dc2626', 16
-              );
-            }
-          }
-        }
-
-        // Scroll background & calm side trees
+        // Scroll background & calm side trees (track each side independently for even spacing)
         contourScroll = (contourScroll + speed * dt) % 180;
-        let maxSideY = height + 160;
-        for (const t of sideTrees) if (t.y > maxSideY) maxSideY = t.y;
+        let maxLeftY = height + 160;
+        let maxRightY = height + 160;
+        for (const t of sideTrees) {
+          if (t.side === 'left' && t.y > maxLeftY) maxLeftY = t.y;
+          if (t.side === 'right' && t.y > maxRightY) maxRightY = t.y;
+        }
         for (const t of sideTrees) {
           t.y -= speed * dt;
           if (t.y < -140) {
-            t.y = maxSideY + SIDE_TREE_SPACING;
-            maxSideY = t.y;
+            if (t.side === 'left') {
+              t.y = maxLeftY + SIDE_TREE_SPACING;
+              maxLeftY = t.y;
+            } else {
+              t.y = maxRightY + SIDE_TREE_SPACING;
+              maxRightY = t.y;
+            }
           }
         }
 
@@ -3266,7 +3293,6 @@
               }
               sound.playBonk();
               addFloatingText(player.x, player.y - 48, 'אאוץ׳! -❤️', '#dc2626');
-              break;
             }
           }
           if (o.y < -120) obstacles.splice(i, 1);
@@ -3515,14 +3541,13 @@
               });
             }
 
-            const chaseVx = 230 + yetiWave * 22;
+            const chaseVx = (230 + yetiWave * 22) * timeSpeedScale;
             const dx = player.x - yeti.x;
             yeti.x += Math.sign(dx) * Math.min(Math.abs(dx), chaseVx * dt);
-            const closeRate = player.z > 18 ? -16 : (52 + yetiWave * 8);
+            const closeRate = (player.z > 18 ? -16 : (52 + yetiWave * 8)) * timeSpeedScale;
             yeti.y += closeRate * dt;
             if (yeti.y < -100) yeti.y = -100;
 
-            // Safety: never get stuck forever past the bottom edge
             if (yeti.y > height + 140) {
               scheduleNextYetiWave();
             } else if (Math.hypot(player.x - yeti.x, player.y - (yeti.y + 20)) < 56 && player.z < 30) {
@@ -3805,13 +3830,10 @@
         const halo = ctx.createRadialGradient(0, 0, 5, 0, 0, 32);
         halo.addColorStop(0, 'rgba(251,191,36,0.6)'); halo.addColorStop(1, 'rgba(251,191,36,0)');
         ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill();
-        // Mug handle
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(11, 2, 7, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
-        // Amber beer mug
         ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(-12, -12, 24, 28, 5); ctx.fill(); ctx.stroke();
-        // Frothy foam top
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(-7, -12, 6, 0, Math.PI * 2);
@@ -3862,7 +3884,6 @@
       }
 
       function drawSkis() {
-        // Unified crisp alpine skis (exact same design as Yuval the Robot)
         [-10, 10].forEach((ox) => {
           ctx.fillStyle = '#0ea5e9';
           ctx.strokeStyle = '#0f172a';
@@ -3891,12 +3912,10 @@
         ctx.save();
         ctx.translate(player.x + jitterX, player.y);
 
-        // Soft shadow
         const shScale = Math.max(0.45, 1 - player.z / 180);
         ctx.fillStyle = 'rgba(15,23,42,0.16)';
         ctx.beginPath(); ctx.ellipse(0, 14, 22 * shScale, 9 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Golden Mangina aura
         if (isMangina) {
           const gr = 38 + Math.sin(animTime * 8) * 5;
           const aura = ctx.createRadialGradient(0, -14, 8, 0, -14, gr);
@@ -3907,11 +3926,9 @@
         ctx.translate(0, -player.z);
         ctx.rotate(player.lean * 0.35 + player.spin);
 
-        // Skis or snowboard
         if (cfg.vehicle === 'skis') drawSkis();
         else drawSnowboard(selectedChar);
 
-        // Boots
         [-10, 10].forEach((bx) => {
           if (selectedChar === 'rider' && hasBoots) {
             ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12';
@@ -3930,15 +3947,12 @@
           ctx.shadowBlur = 0;
         });
 
-        // Body
         if (selectedChar === 'rhino' && isMangina) {
-          // Completely smooth, featureless, wholesome abstract cartoon figure (non-pornographic)
           ctx.fillStyle = '#f3d2be'; ctx.strokeStyle = '#d4a386'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.roundRect(-12, -22, 24, 20, 9); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = '#f3d2be'; ctx.lineWidth = 6; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-11, -17); ctx.lineTo(-22, -6); ctx.moveTo(11, -17); ctx.lineTo(22, -6); ctx.stroke();
         } else if (isCold) {
-          // Comical chilly boxers
           const skinCold = '#ecc2c2';
           ctx.fillStyle = skinCold;
           ctx.beginPath(); ctx.roundRect(-12, -22, 24, 15, 7); ctx.fill();
@@ -3949,7 +3963,6 @@
           ctx.fillStyle = '#ef4444';
           [[-7, -7], [0, -5.5], [7, -7.5]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill(); });
         } else if (selectedChar === 'yuval') {
-          // Metallic robot torso + chest battery indicator
           ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.roundRect(-14, -23, 28, 22, 6); ctx.fill(); ctx.stroke();
           ctx.fillStyle = needLevel > 40 ? '#22c55e' : (needLevel > 0 ? '#facc15' : '#ef4444');
@@ -3958,25 +3971,20 @@
           const swing = Math.sin(animTime * 8) * 3;
           ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(-22, -6 + swing); ctx.moveTo(14, -18); ctx.lineTo(22, -6 - swing); ctx.stroke();
-          // Ski poles
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(-22, -6 + swing); ctx.lineTo(-31, 18 + swing * 0.5); ctx.moveTo(22, -6 - swing); ctx.lineTo(31, 18 - swing * 0.5); ctx.stroke();
         } else if (selectedChar === 'nevo') {
-          // Bee-eater turquoise/gold ski suit matching Yuval's crisp ski gear
           ctx.fillStyle = '#0d9488'; ctx.strokeStyle = '#115e59'; ctx.lineWidth = 1.8;
           ctx.beginPath(); ctx.roundRect(-14, -23, 28, 22, 8); ctx.fill(); ctx.stroke();
-          // Gold V-collar + clean center zipper stripe
           ctx.fillStyle = '#facc15';
           ctx.beginPath(); ctx.moveTo(-9, -22); ctx.lineTo(0, -10); ctx.lineTo(9, -22); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, -2); ctx.stroke();
-          // Matching turquoise sleeves + dark slate ski gloves
           const swing = Math.sin(animTime * 8) * 3;
           const lx0 = -22, ly0 = -6 + swing, lx1 = -31, ly1 = 18 + swing * 0.5;
           const rx0 = 22, ry0 = -6 - swing, rx1 = 31, ry1 = 18 - swing * 0.5;
           ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-13, -18); ctx.lineTo(lx0, ly0); ctx.moveTo(13, -18); ctx.lineTo(rx0, ry0); ctx.stroke();
-          // Crisp sky-blue ski poles matching Yuval the Robot + centered baskets along pole shafts
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(lx0, ly0); ctx.lineTo(lx1, ly1); ctx.moveTo(rx0, ry0); ctx.lineTo(rx1, ry1); ctx.stroke();
           ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4;
@@ -3986,11 +3994,9 @@
           ctx.moveTo(lbx - 3.5, lby); ctx.lineTo(lbx + 3.5, lby);
           ctx.moveTo(rbx - 3.5, rby); ctx.lineTo(rbx + 3.5, rby);
           ctx.stroke();
-          // Ski gloves
           ctx.fillStyle = '#1e293b';
           ctx.beginPath(); ctx.arc(lx0, ly0, 3.2, 0, Math.PI * 2); ctx.arc(rx0, ry0, 3.2, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Ashai (orange) or Rhino (slate-charcoal) jacket
           const jFill = selectedChar === 'rhino' ? '#475569' : '#f97316';
           const jStroke = selectedChar === 'rhino' ? '#1e293b' : '#c2410c';
           ctx.fillStyle = jFill; ctx.strokeStyle = jStroke; ctx.lineWidth = 1.8;
@@ -3999,7 +4005,6 @@
           ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(-22, -4); ctx.moveTo(12, -16); ctx.lineTo(22, -4); ctx.stroke();
         }
 
-        // Head
         ctx.save();
         ctx.translate(0, -34);
         drawCharacterHead(ctx, selectedChar, 18, 20, faceSlots[selectedChar], {
@@ -4008,7 +4013,6 @@
           foamy: selectedChar === 'nevo' && needLevel <= 0
         });
 
-        // High-contrast hungry exclamation bubble for Yuval
         if (selectedChar === 'yuval' && needLevel <= 0 && gameState === STATE.PLAYING) {
           ctx.fillStyle = '#ffffff';
           ctx.strokeStyle = '#dc2626';
@@ -4099,14 +4103,9 @@
       }
 
       // =====================================================
-      //  Main Loop (fault-tolerant so a transient error never freezes frame loop)
+      //  Main Loop
       // =====================================================
       let lastTime = performance.now();
-      function showRuntimeErr(err) {
-        runtimeErr.textContent = 'שגיאה: ' + (err && err.message ? err.message : String(err));
-        runtimeErr.classList.remove('hidden');
-      }
-
       function mainLoop(now) {
         try {
           const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
@@ -4129,7 +4128,6 @@
         if (document.hidden) clearInputs();
       });
 
-      // Character cards selection + drag-and-drop photo shortcut
       charCards.forEach((card) => {
         const charId = card.dataset.char;
         card.addEventListener('click', () => selectCharacter(charId));
@@ -4162,18 +4160,16 @@
         });
       });
 
-      // Face editor drawer toggle & tabs
       facesToggleBtn.addEventListener('click', () => {
-        const opening = facesSection.classList.toggle('hidden');
-        facesArrow.textContent = opening ? '▾' : '▴';
-        if (!opening) renderFaceOnCanvas(faceSlots[activeFaceTab].previewCanvas, activeFaceTab);
+        const isHidden = facesSection.classList.toggle('hidden');
+        facesArrow.textContent = isHidden ? '▾' : '▴';
+        if (!isHidden) renderFaceOnCanvas(faceSlots[activeFaceTab].previewCanvas, activeFaceTab);
       });
 
       faceTabs.forEach((tab) => {
         tab.addEventListener('click', () => switchFaceTab(tab.dataset.tab));
       });
 
-      // Keyboard controls
       window.addEventListener('keydown', (e) => {
         if (gameState === STATE.ROULETTE) {
           if (e.code === 'Enter' || e.code === 'Space') {
@@ -4209,7 +4205,6 @@
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
       });
 
-      // Multi-touch safe steering on canvas
       canvas.addEventListener('touchstart', (e) => {
         sound.unlock();
         if (gameState !== STATE.PLAYING || activeTouchId !== null || !e.changedTouches.length) return;
@@ -4242,7 +4237,6 @@
       canvas.addEventListener('touchend', endTouch, { passive: true });
       canvas.addEventListener('touchcancel', endTouch, { passive: true });
 
-      // Desktop mouse drag steering
       canvas.addEventListener('mousedown', (e) => {
         sound.unlock();
         if (gameState !== STATE.PLAYING) return;
@@ -4258,7 +4252,6 @@
         mouseTargetX = null;
       });
 
-      // Mobile buttons (touch + mouse safe)
       function bindHoldBtn(btn, dir) {
         const down = (e) => {
           e.preventDefault();
@@ -4329,10 +4322,6 @@
         lastTime = performance.now();
         requestAnimationFrame(mainLoop);
       }
-
-      window.addEventListener('error', (e) => {
-        showRuntimeErr(e.message || 'שגיאת ריצה לא צפויה');
-      });
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
